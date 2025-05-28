@@ -9,10 +9,8 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                geist: ['var(--font-geist-sans)', 'sans-serif'],
-                mono: ['var(--font-geist-mono)', 'monospace'],
-                cormorant: ['var(--font-cormorant)', 'serif'],
                 manrope: ['var(--font-manrope)', 'sans-serif'],
+                cormorant: ['var(--font-cormorant)', 'serif'],
             },
 
             borderRadius: {

@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import {Geist, Geist_Mono, Cormorant_Garamond, Manrope} from 'next/font/google';
+import {Cormorant_Garamond, Manrope} from 'next/font/google';
 import {ApolloClientProvider} from '@/providers/apollo-client-provider';
 import {Toaster} from '@/components/ui/common/sonner';
 import '../styles/globals.css';
@@ -18,16 +18,6 @@ const manrope = Manrope({
     display: 'swap',
 });
 
-const geistSans = Geist({
-    variable: '--font-geist-sans',
-    subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-    variable: '--font-geist-mono',
-    subsets: ['latin'],
-});
-
 export const metadata: Metadata = {
     title: 'Wedding Invite',
     description: 'Made with love❤️',
@@ -41,7 +31,7 @@ export default function RootLayout({
     return (
         <html lang="en">
             <body
-                className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${manrope.variable}  antialiased`}>
+                className={` ${cormorant.variable} ${manrope.variable}  antialiased`}>
                 <ApolloClientProvider>
                     {children}
                     <Toaster />
