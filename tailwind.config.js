@@ -8,6 +8,13 @@ module.exports = {
     ],
     theme: {
         extend: {
+            fontFamily: {
+                geist: ['var(--font-geist-sans)', 'sans-serif'],
+                mono: ['var(--font-geist-mono)', 'monospace'],
+                cormorant: ['var(--font-cormorant)', 'serif'],
+                manrope: ['var(--font-manrope)', 'sans-serif'],
+            },
+
             borderRadius: {
                 lg: 'var(--radius)',
                 md: 'calc(var(--radius) - 2px)',
@@ -16,6 +23,10 @@ module.exports = {
             colors: {
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
+                text: '#140F05',
+                textColor: {
+                    DEFAULT: '#140F05',
+                },
                 card: {
                     DEFAULT: 'hsl(var(--card))',
                     foreground: 'hsl(var(--card-foreground))',

@@ -1,0 +1,108 @@
+'use client';
+
+import {useForm} from 'react-hook-form';
+import {AuthWrapper} from '../auth-wrapper';
+import {useLoginUserMutation} from '@/graphql/generated/output';
+import {zodResolver} from '@hookform/resolvers/zod';
+import {
+    Form,
+    FormControl,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormLabel,
+} from '@/components/ui/common/form';
+import {Input} from '@/components/ui/common/input';
+import {Button} from '@/components/ui/common/button';
+import {toast} from 'sonner';
+import {loginSchema, TypeLoginSchema} from '@/schemas/auth/login.schema';
+import {useRouter} from 'next/navigation';
+import {useAuth} from '@/hooks/useAuth';
+
+export function LoginForm() {
+    const router = useRouter();
+    const {auth} = useAuth();
+
+    const form = useForm<TypeLoginSchema>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+            email: '',
+            password: '',
+        },
+    });
+
+    const [login, {loading: isLoadingLogin}] = useLoginUserMutation({
+        onCompleted() {
+            auth();
+            toast.success('Успешная авторизация!');
+            router.push('/dashboard');
+        },
+        onError(errors) {
+            toast.error(errors.message);
+        },
+    });
+
+    const {isValid} = form.formState;
+
+    function onSubmit(data: TypeLoginSchema) {
+        login({variables: {data}});
+    }
+
+    return (
+        <AuthWrapper
+            heading="Регистрация в Wedding Invite"
+            backButtonLabel="Есть учетная запись? Войти"
+            backButtonHref="/account/login">
+            <Form {...form}>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="grig gap-y-3">
+                    <FormField
+                        control={form.control}
+                        name="email"
+                        render={({field}) => (
+                            <FormItem>
+                                <FormLabel>Почта</FormLabel>
+                                <FormControl>
+                                    <Input
+                                        disabled={isLoadingLogin}
+                                        placeholder="email@example.com"
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormDescription>
+                                    Поле для ввода почты
+                                </FormDescription>
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="password"
+                        render={({field}) => (
+                            <FormItem>
+                                <FormLabel>Пароль</FormLabel>
+                                <FormControl>
+                                    <Input
+                                        disabled={isLoadingLogin}
+                                        placeholder="********"
+                                        type="password"
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormDescription>
+                                    Поле для ввода пароля
+                                </FormDescription>
+                            </FormItem>
+                        )}
+                    />
+                    <Button
+                        className="mt-2 w-full cursor-pointer"
+                        disabled={!isValid || isLoadingLogin}>
+                        Войти
+                    </Button>
+                </form>
+            </Form>
+        </AuthWrapper>
+    );
+}
