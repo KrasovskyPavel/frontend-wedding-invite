@@ -39,14 +39,22 @@ export default function Header() {
                 ))}
             </nav>
             <Sheet>
-                <SheetTrigger className="cursor-pointer flex items-center justify-center mt-3 md:hidden w-8 h-8">
+                <SheetTrigger className="cursor-pointer flex md:hidden items-center justify-center mt-3 w-8 h-8">
                     <Menu color="#140F05" size={30} />
                 </SheetTrigger>
                 <SheetContent>
-                    <nav className="flex flex-col mt-30 gap-4 pt-2 pl-4">
+                    <SheetHeader>
+                        <SheetTitle className="font-cormorant text-[32px]">
+                            Навигация
+                        </SheetTitle>
+                        <SheetDescription className="font-manrope text-[16px]">
+                            Выберите раздел, куда хотите перейти
+                        </SheetDescription>
+                    </SheetHeader>
+                    <nav className="flex flex-col gap-4 pl-4">
                         {visibleRoutes.map((route) => (
                             <Link
-                                className="relative font-manrope font-[16px] h-fit after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-0 after:h-[2px] after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full"
+                                className="relative font-manrope font-[16px] h-fit"
                                 key={route.path}
                                 href={route.path}>
                                 <span className="inline-block w-[12px] h-[12px] rounded-full bg-current mr-3" />

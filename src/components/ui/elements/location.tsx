@@ -11,8 +11,10 @@ export default function Location() {
     const isInView = useInView(ref, {once: true, amount: 0.3});
 
     return (
-        <div className="bg-[#EFF4F2] rounded-[32px]">
-            <div className="max-w-[1600px] mx-auto p-4 md:p-5" ref={ref}>
+        <div className="bg-[#EFF4F2] rounded-[32px] overflow-x-hidden">
+            <div
+                className="max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10"
+                ref={ref}>
                 <Title text="Локация" size="xl" />
                 <div className="flex flex-col md:flex-row gap-3 md:gap-10">
                     <motion.div
@@ -25,9 +27,11 @@ export default function Location() {
                         <Image
                             src={location}
                             fill
+                            sizes="100%"
                             quality={100}
                             alt="location"
                             className="object-cover"
+                            priority
                         />
                     </motion.div>
                     <motion.div

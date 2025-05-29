@@ -29,7 +29,7 @@ export const Title: React.FC<Props> = ({text, size = 'sm', className}) => {
         {
             className: clsx(
                 mapClassNameBySize[size],
-                'font-cormorant !important font-bold',
+                'font-cormorant font-bold',
                 className
             ),
         },

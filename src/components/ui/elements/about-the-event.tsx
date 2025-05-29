@@ -7,7 +7,7 @@ import {motion} from 'framer-motion';
 
 export default function AboutTheEvent() {
     return (
-        <div className="bg-[#EFF4F2] rounded-bl-[32px] rounded-br-[32px] ">
+        <div className="bg-[#EFF4F2] rounded-bl-[32px] rounded-br-[32px] overflow-x-hidden">
             <div className="flex flex-col-reverse md:flex-row max-w-[1600px] mx-auto p-4 md:p-5 gap-3 md:gap-10">
                 <motion.div
                     className="flex-1 flex flex-col justify-center"
@@ -33,9 +33,11 @@ export default function AboutTheEvent() {
                         <Image
                             src={newlyweds}
                             fill
+                            sizes='100%'
                             quality={100}
                             alt="photo"
                             className="object-cover"
+                            priority
                         />
                     </div>
                 </motion.div>

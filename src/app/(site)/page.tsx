@@ -1,11 +1,18 @@
-import AboutTheEvent from '@/components/ui/components/about-the-event';
-import Location from '@/components/ui/components/location';
+import AboutTheEvent from '@/components/ui/elements/about-the-event';
+import DressCode from '@/components/ui/elements/dress-code';
+import Location from '@/components/ui/elements/location';
+import Postscriptum from '@/components/ui/elements/postscriptum';
 
 export default function Home() {
     return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1 md:gap-1.5">
             <AboutTheEvent />
             <Location />
+            <DressCode />
+            <Postscriptum />
+            <span className="font-cormorant font-bold text-[24px] text-[#D7E0DE] m-5">
+                Создано с душой
+            </span>
         </div>
     );
 }
