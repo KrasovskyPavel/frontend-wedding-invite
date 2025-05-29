@@ -11,7 +11,9 @@ export default function Location() {
     const isInView = useInView(ref, {once: true, amount: 0.3});
 
     return (
-        <div className="bg-[#EFF4F2] rounded-[32px] overflow-x-hidden">
+        <div
+            className="bg-[#EFF4F2] rounded-[32px] overflow-x-hidden "
+            id="location">
             <div
                 className="max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10"
                 ref={ref}>

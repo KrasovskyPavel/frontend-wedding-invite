@@ -31,7 +31,9 @@ export default function DressCode() {
     };
 
     return (
-        <div className="bg-[#EFF4F2] rounded-[32px]">
+        <div
+            className="bg-[#EFF4F2] rounded-[32px] scroll-mt-34 overflow-x-hidden"
+            id="dress-code">
             <div
                 className="flex flex-col md:flex-row max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10"
                 ref={ref}>
