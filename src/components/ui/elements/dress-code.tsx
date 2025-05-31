@@ -1,7 +1,7 @@
 'use client';
 import {motion, useInView} from 'framer-motion';
 import {Title} from '../common/title';
-import {ColorPickerPopover} from '../common/color-picker-popover';
+import {ColorPickerPopover} from '../../features/color-picker-popover/color-picker-popover';
 import {useState, useRef} from 'react';
 
 export default function DressCode() {
