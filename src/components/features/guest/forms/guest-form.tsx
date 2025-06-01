@@ -43,7 +43,9 @@ export function GuestForm() {
     const [login, {loading: isLoadingLogin}] = useLoginUserMutation({
         onCompleted() {
             auth();
-            toast.success('Успешная авторизация!');
+            toast.success(
+                'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких.'
+            );
             router.push('/dashboard');
         },
         onError(errors) {
@@ -56,8 +58,6 @@ export function GuestForm() {
     function onSubmit(data: TypeGuestFormSchema) {
         console.log(data);
     }
-
-    console.log(form.formState.errors);
 
     return (
         <Form {...form}>

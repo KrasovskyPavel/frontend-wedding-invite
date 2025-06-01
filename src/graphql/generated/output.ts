@@ -24,6 +24,14 @@ export type AuthModel = {
   userId: Scalars['String']['output'];
 };
 
+export type LocationModel = {
+  __typename?: 'LocationModel';
+  address: Scalars['String']['output'];
+  mapLink: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  photo: Scalars['String']['output'];
+};
+
 export type LoginInput = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
@@ -33,7 +41,9 @@ export type Mutation = {
   __typename?: 'Mutation';
   login: AuthModel;
   register: AuthModel;
-  updateHeaderInfo: WeddingModel;
+  updateHeaderInfo: WeddingHeaderModel;
+  updateLocationInfo: LocationModel;
+  updatePostscriptum: WeddingPostscriptumModel;
 };
 
 
@@ -51,15 +61,39 @@ export type MutationUpdateHeaderInfoArgs = {
   input: UpdateHeaderInfoInput;
 };
 
+
+export type MutationUpdateLocationInfoArgs = {
+  input: UpdateLocationInfoInput;
+};
+
+
+export type MutationUpdatePostscriptumArgs = {
+  input: UpdatePostscriptumInput;
+};
+
 export type Query = {
   __typename?: 'Query';
-  getHeaderInfo: WeddingModel;
+  getHeaderInfo: WeddingHeaderModel;
+  getLocationInfo: LocationModel;
+  getPostscriptum: WeddingPostscriptumModel;
   logout: AuthModel;
   refresh: AuthModel;
 };
 
 
 export type QueryGetHeaderInfoArgs = {
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGetLocationInfoArgs = {
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGetPostscriptumArgs = {
   publicSlug?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -77,12 +111,28 @@ export type UpdateHeaderInfoInput = {
   headerTitle: Scalars['String']['input'];
 };
 
-export type WeddingModel = {
-  __typename?: 'WeddingModel';
+export type UpdateLocationInfoInput = {
+  address: Scalars['String']['input'];
+  mapLink: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  photo: Scalars['String']['input'];
+};
+
+export type UpdatePostscriptumInput = {
+  postscriptum: Scalars['String']['input'];
+};
+
+export type WeddingHeaderModel = {
+  __typename?: 'WeddingHeaderModel';
   coupleNames: Scalars['String']['output'];
   date: Scalars['String']['output'];
   headerDescription: Scalars['String']['output'];
   headerTitle: Scalars['String']['output'];
+};
+
+export type WeddingPostscriptumModel = {
+  __typename?: 'WeddingPostscriptumModel';
+  postscriptum: Scalars['String']['output'];
 };
 
 export type CreateUserMutationVariables = Exact<{
@@ -99,20 +149,50 @@ export type LoginUserMutationVariables = Exact<{
 
 export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string, userId: string } };
 
+export type UpdateHeaderInfoMutationVariables = Exact<{
+  input: UpdateHeaderInfoInput;
+}>;
+
+
+export type UpdateHeaderInfoMutation = { __typename?: 'Mutation', updateHeaderInfo: { __typename?: 'WeddingHeaderModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+
+export type UpdateLocationInfoMutationVariables = Exact<{
+  input: UpdateLocationInfoInput;
+}>;
+
+
+export type UpdateLocationInfoMutation = { __typename?: 'Mutation', updateLocationInfo: { __typename?: 'LocationModel', name: string, address: string, mapLink: string, photo: string } };
+
+export type UpdatePostscriptumMutationVariables = Exact<{
+  input: UpdatePostscriptumInput;
+}>;
+
+
+export type UpdatePostscriptumMutation = { __typename?: 'Mutation', updatePostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
+
 export type GetHeaderInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
   publicSlug?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type GetHeaderInfoQuery = { __typename?: 'Query', getHeaderInfo: { __typename?: 'WeddingModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+export type GetHeaderInfoQuery = { __typename?: 'Query', getHeaderInfo: { __typename?: 'WeddingHeaderModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
 
-export type UpdateHeaderInfoMutationVariables = Exact<{
-  input: UpdateHeaderInfoInput;
+export type GetLocationInfoQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars['String']['input']>;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type UpdateHeaderInfoMutation = { __typename?: 'Mutation', updateHeaderInfo: { __typename?: 'WeddingModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+export type GetLocationInfoQuery = { __typename?: 'Query', getLocationInfo: { __typename?: 'LocationModel', name: string, address: string, mapLink: string, photo: string } };
+
+export type GetPostscriptumQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars['String']['input']>;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetPostscriptumQuery = { __typename?: 'Query', getPostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
 
 
 export const CreateUserDocument = gql`
@@ -183,6 +263,111 @@ export function useLoginUserMutation(baseOptions?: Apollo.MutationHookOptions<Lo
 export type LoginUserMutationHookResult = ReturnType<typeof useLoginUserMutation>;
 export type LoginUserMutationResult = Apollo.MutationResult<LoginUserMutation>;
 export type LoginUserMutationOptions = Apollo.BaseMutationOptions<LoginUserMutation, LoginUserMutationVariables>;
+export const UpdateHeaderInfoDocument = gql`
+    mutation UpdateHeaderInfo($input: UpdateHeaderInfoInput!) {
+  updateHeaderInfo(input: $input) {
+    coupleNames
+    date
+    headerTitle
+    headerDescription
+  }
+}
+    `;
+export type UpdateHeaderInfoMutationFn = Apollo.MutationFunction<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>;
+
+/**
+ * __useUpdateHeaderInfoMutation__
+ *
+ * To run a mutation, you first call `useUpdateHeaderInfoMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateHeaderInfoMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateHeaderInfoMutation, { data, loading, error }] = useUpdateHeaderInfoMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateHeaderInfoMutation(baseOptions?: Apollo.MutationHookOptions<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>(UpdateHeaderInfoDocument, options);
+      }
+export type UpdateHeaderInfoMutationHookResult = ReturnType<typeof useUpdateHeaderInfoMutation>;
+export type UpdateHeaderInfoMutationResult = Apollo.MutationResult<UpdateHeaderInfoMutation>;
+export type UpdateHeaderInfoMutationOptions = Apollo.BaseMutationOptions<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>;
+export const UpdateLocationInfoDocument = gql`
+    mutation UpdateLocationInfo($input: UpdateLocationInfoInput!) {
+  updateLocationInfo(input: $input) {
+    name
+    address
+    mapLink
+    photo
+  }
+}
+    `;
+export type UpdateLocationInfoMutationFn = Apollo.MutationFunction<UpdateLocationInfoMutation, UpdateLocationInfoMutationVariables>;
+
+/**
+ * __useUpdateLocationInfoMutation__
+ *
+ * To run a mutation, you first call `useUpdateLocationInfoMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateLocationInfoMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateLocationInfoMutation, { data, loading, error }] = useUpdateLocationInfoMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateLocationInfoMutation(baseOptions?: Apollo.MutationHookOptions<UpdateLocationInfoMutation, UpdateLocationInfoMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateLocationInfoMutation, UpdateLocationInfoMutationVariables>(UpdateLocationInfoDocument, options);
+      }
+export type UpdateLocationInfoMutationHookResult = ReturnType<typeof useUpdateLocationInfoMutation>;
+export type UpdateLocationInfoMutationResult = Apollo.MutationResult<UpdateLocationInfoMutation>;
+export type UpdateLocationInfoMutationOptions = Apollo.BaseMutationOptions<UpdateLocationInfoMutation, UpdateLocationInfoMutationVariables>;
+export const UpdatePostscriptumDocument = gql`
+    mutation UpdatePostscriptum($input: UpdatePostscriptumInput!) {
+  updatePostscriptum(input: $input) {
+    postscriptum
+  }
+}
+    `;
+export type UpdatePostscriptumMutationFn = Apollo.MutationFunction<UpdatePostscriptumMutation, UpdatePostscriptumMutationVariables>;
+
+/**
+ * __useUpdatePostscriptumMutation__
+ *
+ * To run a mutation, you first call `useUpdatePostscriptumMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePostscriptumMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePostscriptumMutation, { data, loading, error }] = useUpdatePostscriptumMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePostscriptumMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePostscriptumMutation, UpdatePostscriptumMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePostscriptumMutation, UpdatePostscriptumMutationVariables>(UpdatePostscriptumDocument, options);
+      }
+export type UpdatePostscriptumMutationHookResult = ReturnType<typeof useUpdatePostscriptumMutation>;
+export type UpdatePostscriptumMutationResult = Apollo.MutationResult<UpdatePostscriptumMutation>;
+export type UpdatePostscriptumMutationOptions = Apollo.BaseMutationOptions<UpdatePostscriptumMutation, UpdatePostscriptumMutationVariables>;
 export const GetHeaderInfoDocument = gql`
     query GetHeaderInfo($userId: String, $publicSlug: String) {
   getHeaderInfo(userId: $userId, publicSlug: $publicSlug) {
@@ -227,39 +412,88 @@ export type GetHeaderInfoQueryHookResult = ReturnType<typeof useGetHeaderInfoQue
 export type GetHeaderInfoLazyQueryHookResult = ReturnType<typeof useGetHeaderInfoLazyQuery>;
 export type GetHeaderInfoSuspenseQueryHookResult = ReturnType<typeof useGetHeaderInfoSuspenseQuery>;
 export type GetHeaderInfoQueryResult = Apollo.QueryResult<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>;
-export const UpdateHeaderInfoDocument = gql`
-    mutation UpdateHeaderInfo($input: UpdateHeaderInfoInput!) {
-  updateHeaderInfo(input: $input) {
-    coupleNames
-    date
-    headerTitle
-    headerDescription
+export const GetLocationInfoDocument = gql`
+    query GetLocationInfo($userId: String, $publicSlug: String) {
+  getLocationInfo(userId: $userId, publicSlug: $publicSlug) {
+    name
+    address
+    mapLink
+    photo
   }
 }
     `;
-export type UpdateHeaderInfoMutationFn = Apollo.MutationFunction<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>;
 
 /**
- * __useUpdateHeaderInfoMutation__
+ * __useGetLocationInfoQuery__
  *
- * To run a mutation, you first call `useUpdateHeaderInfoMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateHeaderInfoMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
+ * To run a query within a React component, call `useGetLocationInfoQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetLocationInfoQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
  *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
  *
  * @example
- * const [updateHeaderInfoMutation, { data, loading, error }] = useUpdateHeaderInfoMutation({
+ * const { data, loading, error } = useGetLocationInfoQuery({
  *   variables: {
- *      input: // value for 'input'
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
  *   },
  * });
  */
-export function useUpdateHeaderInfoMutation(baseOptions?: Apollo.MutationHookOptions<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>) {
+export function useGetLocationInfoQuery(baseOptions?: Apollo.QueryHookOptions<GetLocationInfoQuery, GetLocationInfoQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>(UpdateHeaderInfoDocument, options);
+        return Apollo.useQuery<GetLocationInfoQuery, GetLocationInfoQueryVariables>(GetLocationInfoDocument, options);
       }
-export type UpdateHeaderInfoMutationHookResult = ReturnType<typeof useUpdateHeaderInfoMutation>;
-export type UpdateHeaderInfoMutationResult = Apollo.MutationResult<UpdateHeaderInfoMutation>;
-export type UpdateHeaderInfoMutationOptions = Apollo.BaseMutationOptions<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>;
+export function useGetLocationInfoLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetLocationInfoQuery, GetLocationInfoQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetLocationInfoQuery, GetLocationInfoQueryVariables>(GetLocationInfoDocument, options);
+        }
+export function useGetLocationInfoSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetLocationInfoQuery, GetLocationInfoQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetLocationInfoQuery, GetLocationInfoQueryVariables>(GetLocationInfoDocument, options);
+        }
+export type GetLocationInfoQueryHookResult = ReturnType<typeof useGetLocationInfoQuery>;
+export type GetLocationInfoLazyQueryHookResult = ReturnType<typeof useGetLocationInfoLazyQuery>;
+export type GetLocationInfoSuspenseQueryHookResult = ReturnType<typeof useGetLocationInfoSuspenseQuery>;
+export type GetLocationInfoQueryResult = Apollo.QueryResult<GetLocationInfoQuery, GetLocationInfoQueryVariables>;
+export const GetPostscriptumDocument = gql`
+    query GetPostscriptum($userId: String, $publicSlug: String) {
+  getPostscriptum(userId: $userId, publicSlug: $publicSlug) {
+    postscriptum
+  }
+}
+    `;
+
+/**
+ * __useGetPostscriptumQuery__
+ *
+ * To run a query within a React component, call `useGetPostscriptumQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPostscriptumQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPostscriptumQuery({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
+ *   },
+ * });
+ */
+export function useGetPostscriptumQuery(baseOptions?: Apollo.QueryHookOptions<GetPostscriptumQuery, GetPostscriptumQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPostscriptumQuery, GetPostscriptumQueryVariables>(GetPostscriptumDocument, options);
+      }
+export function useGetPostscriptumLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPostscriptumQuery, GetPostscriptumQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPostscriptumQuery, GetPostscriptumQueryVariables>(GetPostscriptumDocument, options);
+        }
+export function useGetPostscriptumSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPostscriptumQuery, GetPostscriptumQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPostscriptumQuery, GetPostscriptumQueryVariables>(GetPostscriptumDocument, options);
+        }
+export type GetPostscriptumQueryHookResult = ReturnType<typeof useGetPostscriptumQuery>;
+export type GetPostscriptumLazyQueryHookResult = ReturnType<typeof useGetPostscriptumLazyQuery>;
+export type GetPostscriptumSuspenseQueryHookResult = ReturnType<typeof useGetPostscriptumSuspenseQuery>;
+export type GetPostscriptumQueryResult = Apollo.QueryResult<GetPostscriptumQuery, GetPostscriptumQueryVariables>;

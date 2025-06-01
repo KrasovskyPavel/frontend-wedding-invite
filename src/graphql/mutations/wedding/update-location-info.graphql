@@ -1,0 +1,8 @@
+mutation UpdateLocationInfo($input: UpdateLocationInfoInput!) {
+    updateLocationInfo(input: $input) {
+        name
+        address
+        mapLink
+        photo
+    }
+}

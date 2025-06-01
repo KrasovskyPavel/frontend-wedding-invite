@@ -7,7 +7,7 @@ export default function SiteLayout({children}: PropsWithChildren<unknown>) {
             <div className="fixed inset-y-0 z-50 pt-7 h-fit w-full bg-[#EFF4F2]">
                 <Header />
             </div>
-            <main className="mt-28">{children}</main>
+            <main>{children}</main>
         </div>
     );
 }

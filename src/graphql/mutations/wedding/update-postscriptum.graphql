@@ -1,0 +1,5 @@
+mutation UpdatePostscriptum($input: UpdatePostscriptumInput!) {
+    updatePostscriptum(input: $input) {
+        postscriptum
+    }
+}

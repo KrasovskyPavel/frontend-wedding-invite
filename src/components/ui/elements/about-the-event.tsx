@@ -24,12 +24,6 @@ export default function AboutTheEvent() {
 
     const {variables, shouldFetch} = useQueryVariables();
 
-    const {data} = useGetHeaderInfoQuery({
-        variables,
-        fetchPolicy: 'network-only',
-        skip: !shouldFetch,
-    });
-
     const [initialHeaderInfo, setInitialHeaderInfo] = useState<{
         coupleNames: string;
         date: string;
@@ -41,6 +35,12 @@ export default function AboutTheEvent() {
     const [headerDescription, setHeaderDescription] = useState('');
     const [coupleNames, setCoupleNames] = useState('');
     const [date, setDate] = useState('');
+
+    const {data} = useGetHeaderInfoQuery({
+        variables,
+        fetchPolicy: 'network-only',
+        skip: !shouldFetch,
+    });
 
     useEffect(() => {
         if (data?.getHeaderInfo) {
@@ -110,7 +110,7 @@ export default function AboutTheEvent() {
     };
 
     return (
-        <div className="bg-[#EFF4F2] rounded-bl-[32px] rounded-br-[32px] overflow-x-hidden">
+        <div className="pt-28 bg-[#EFF4F2] rounded-bl-[32px] rounded-br-[32px] overflow-x-hidden">
             <div className="flex flex-col-reverse md:flex-row max-w-[1600px] mx-auto p-4 md:p-5 gap-3 md:gap-10">
                 <motion.div
                     className="flex-1 flex flex-col justify-center space-y-2"

@@ -1,0 +1,8 @@
+query GetLocationInfo($userId: String, $publicSlug: String) {
+    getLocationInfo(userId: $userId, publicSlug: $publicSlug) {
+        name
+        address
+        mapLink
+        photo
+    }
+}
