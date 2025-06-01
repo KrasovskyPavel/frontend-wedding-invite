@@ -30,7 +30,7 @@ export function RadioGroupItem({
                     data-[state=checked]:bg-[#4BBB9B]"
                 {...props}
             />
-            <span className="pl-[5px] text-[15px] leading-none cursor-pointer">
+            <span className="pl-[5px] text-[16px] font-medium font-manrope leading-none cursor-pointer">
                 {children}
             </span>
         </label>

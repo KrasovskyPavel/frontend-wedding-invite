@@ -1,5 +1,6 @@
 mutation LoginUser($data: LoginInput!) {
     login(data: $data) {
         accessToken
+        userId
     }
 }

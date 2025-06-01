@@ -18,10 +18,12 @@ import {toast} from 'sonner';
 import {loginSchema, TypeLoginSchema} from '@/schemas/auth/login.schema';
 import {useRouter} from 'next/navigation';
 import {useAuth} from '@/hooks/useAuth';
+import {authStore} from '@/store/auth/auth.store';
 
 export function LoginForm() {
     const router = useRouter();
     const {auth} = useAuth();
+    const {setAccessToken, setUserId} = authStore();
 
     const form = useForm<TypeLoginSchema>({
         resolver: zodResolver(loginSchema),
@@ -32,10 +34,12 @@ export function LoginForm() {
     });
 
     const [login, {loading: isLoadingLogin}] = useLoginUserMutation({
-        onCompleted() {
+        onCompleted(data) {
             auth();
+            setAccessToken(data.login.accessToken);
+            setUserId(data.login.userId);
             toast.success('Успешная авторизация!');
-            router.push('/dashboard');
+            router.push('/');
         },
         onError(errors) {
             toast.error(errors.message);

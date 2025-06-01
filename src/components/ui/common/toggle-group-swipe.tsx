@@ -1,10 +1,9 @@
 'use client';
 
+import * as React from 'react';
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
 import {motion} from 'framer-motion';
 import {cn} from '@/lib/utils';
-
-const options = ['true', 'false'] as const;
 
 interface ToggleGroupSwipeProps {
     value: boolean;
@@ -17,22 +16,38 @@ export function ToggleGroupSwipe({
     onValueChange,
     className,
 }: ToggleGroupSwipeProps) {
+    const [containerWidth, setContainerWidth] = React.useState(0);
+    const containerRef = React.useRef<HTMLDivElement>(null);
+
+    React.useEffect(() => {
+        if (containerRef.current) {
+            const resizeObserver = new ResizeObserver(([entry]) => {
+                setContainerWidth(entry.contentRect.width);
+            });
+            resizeObserver.observe(containerRef.current);
+            return () => resizeObserver.disconnect();
+        }
+    }, []);
+
     const index = value ? 0 : 1;
+    const toggleWidth = containerWidth / 2;
+    const left = index * toggleWidth;
 
     return (
         <div
+            ref={containerRef}
             className={cn(
-                'relative flex w-full bg-gray-200 rounded-full p-1',
+                'relative flex w-full bg-[#D7E0DE] rounded-full p-1 h-[52px] overflow-hidden',
                 className
             )}>
-            <motion.div
-                layout
-                transition={{type: 'spring', stiffness: 300, damping: 30}}
-                className="absolute top-0 bottom-0 w-1/2 m-1 bg-[#4BBB9B] rounded-full z-0"
-                style={{
-                    left: `${index * 49.5}%`,
-                }}
-            />
+            {containerWidth > 0 && (
+                <motion.div
+                    layout
+                    transition={{type: 'spring', stiffness: 300, damping: 30}}
+                    className="absolute inset-0 m-1 w-1/2 bg-[#4BBB9B] rounded-full z-0"
+                    style={{left}}
+                />
+            )}
             <ToggleGroupPrimitive.Root
                 type="single"
                 value={value.toString()}
@@ -45,16 +60,16 @@ export function ToggleGroupSwipe({
                 <ToggleGroupPrimitive.Item
                     value="true"
                     className={cn(
-                        'w-1/2 text-center py-2 rounded-full font-semibold transition-colors',
-                        value === true ? 'text-white' : 'text-black/70'
+                        'cursor-pointer w-1/2 text-center py-2 rounded-full text-[16px] font-normal font-manrope transition-colors',
+                        value === true ? 'text-[#FAFAFA]' : 'text-[#140F05]'
                     )}>
                     Приду
                 </ToggleGroupPrimitive.Item>
                 <ToggleGroupPrimitive.Item
                     value="false"
                     className={cn(
-                        'w-1/2 text-center py-2 rounded-full font-semibold transition-colors',
-                        value === false ? 'text-white' : 'text-black/70'
+                        'cursor-pointer w-1/2 text-center py-2 rounded-full text-[16px] font-normal font-manrope transition-colors',
+                        value === false ? 'text-[#FAFAFA]' : 'text-[#140F05]'
                     )}>
                     Не приду
                 </ToggleGroupPrimitive.Item>

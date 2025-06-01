@@ -2,7 +2,7 @@ import {z} from 'zod';
 
 export const guestFormSchema = z.object({
     name: z.string().min(1),
-    phone: z.string().min(8).optional(),
+    phone: z.string().min(17),
     attending: z.boolean(),
     alcohol: z.string(),
     message: z.string().optional(),

@@ -11,11 +11,14 @@ import {
 import {Title} from '@/components/ui/common/title';
 import {routes} from '@/constants/route';
 import {useAuth} from '@/hooks/useAuth';
+import {headerInfoStore} from '@/store/header-info/header-info.store';
 import {Menu} from 'lucide-react';
 import Link from 'next/link';
 
 export default function Header() {
     const {isAuthenticated} = useAuth();
+
+    const {coupleNames, date} = headerInfoStore();
 
     const visibleRoutes = routes.filter(
         (route) => !route.private || isAuthenticated
@@ -24,8 +27,8 @@ export default function Header() {
     return (
         <header className="flex justify-between gap-2 max-w-[1600px] bg-[#EFF4F2] mx-auto px-4 md:px-5">
             <div className="flex flex-col">
-                <Title text="Илья & Алиса" size="lg" className="text-nowrap" />
-                <Title text="25.06.2025" size="md" />
+                <Title text={coupleNames} size="lg" className="text-nowrap" />
+                <Title text={date} size="md" />
             </div>
             <nav className="hidden md:flex flex-wrap gap-4 pt-2">
                 {visibleRoutes.map((route) => (

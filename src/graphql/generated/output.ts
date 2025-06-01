@@ -21,6 +21,7 @@ export type AuthModel = {
   __typename?: 'AuthModel';
   accessToken: Scalars['String']['output'];
   refreshToken: Scalars['String']['output'];
+  userId: Scalars['String']['output'];
 };
 
 export type LoginInput = {
@@ -32,6 +33,7 @@ export type Mutation = {
   __typename?: 'Mutation';
   login: AuthModel;
   register: AuthModel;
+  updateHeaderInfo: WeddingModel;
 };
 
 
@@ -44,11 +46,22 @@ export type MutationRegisterArgs = {
   data: RegisterInput;
 };
 
+
+export type MutationUpdateHeaderInfoArgs = {
+  input: UpdateHeaderInfoInput;
+};
+
 export type Query = {
   __typename?: 'Query';
-  getUsers: Array<UserModel>;
+  getHeaderInfo: WeddingModel;
   logout: AuthModel;
   refresh: AuthModel;
+};
+
+
+export type QueryGetHeaderInfoArgs = {
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type RegisterInput = {
@@ -57,15 +70,19 @@ export type RegisterInput = {
   password: Scalars['String']['input'];
 };
 
-/** Пользователь */
-export type UserModel = {
-  __typename?: 'UserModel';
-  createdAt: Scalars['String']['output'];
-  email: Scalars['String']['output'];
-  id: Scalars['Float']['output'];
-  name: Scalars['String']['output'];
-  password: Scalars['String']['output'];
-  updatedAt: Scalars['String']['output'];
+export type UpdateHeaderInfoInput = {
+  coupleNames: Scalars['String']['input'];
+  date: Scalars['String']['input'];
+  headerDescription: Scalars['String']['input'];
+  headerTitle: Scalars['String']['input'];
+};
+
+export type WeddingModel = {
+  __typename?: 'WeddingModel';
+  coupleNames: Scalars['String']['output'];
+  date: Scalars['String']['output'];
+  headerDescription: Scalars['String']['output'];
+  headerTitle: Scalars['String']['output'];
 };
 
 export type CreateUserMutationVariables = Exact<{
@@ -73,20 +90,36 @@ export type CreateUserMutationVariables = Exact<{
 }>;
 
 
-export type CreateUserMutation = { __typename?: 'Mutation', register: { __typename?: 'AuthModel', accessToken: string } };
+export type CreateUserMutation = { __typename?: 'Mutation', register: { __typename?: 'AuthModel', accessToken: string, userId: string } };
 
 export type LoginUserMutationVariables = Exact<{
   data: LoginInput;
 }>;
 
 
-export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string } };
+export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string, userId: string } };
+
+export type GetHeaderInfoQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars['String']['input']>;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetHeaderInfoQuery = { __typename?: 'Query', getHeaderInfo: { __typename?: 'WeddingModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+
+export type UpdateHeaderInfoMutationVariables = Exact<{
+  input: UpdateHeaderInfoInput;
+}>;
+
+
+export type UpdateHeaderInfoMutation = { __typename?: 'Mutation', updateHeaderInfo: { __typename?: 'WeddingModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
 
 
 export const CreateUserDocument = gql`
     mutation CreateUser($data: RegisterInput!) {
   register(data: $data) {
     accessToken
+    userId
   }
 }
     `;
@@ -120,6 +153,7 @@ export const LoginUserDocument = gql`
     mutation LoginUser($data: LoginInput!) {
   login(data: $data) {
     accessToken
+    userId
   }
 }
     `;
@@ -149,3 +183,83 @@ export function useLoginUserMutation(baseOptions?: Apollo.MutationHookOptions<Lo
 export type LoginUserMutationHookResult = ReturnType<typeof useLoginUserMutation>;
 export type LoginUserMutationResult = Apollo.MutationResult<LoginUserMutation>;
 export type LoginUserMutationOptions = Apollo.BaseMutationOptions<LoginUserMutation, LoginUserMutationVariables>;
+export const GetHeaderInfoDocument = gql`
+    query GetHeaderInfo($userId: String, $publicSlug: String) {
+  getHeaderInfo(userId: $userId, publicSlug: $publicSlug) {
+    coupleNames
+    date
+    headerTitle
+    headerDescription
+  }
+}
+    `;
+
+/**
+ * __useGetHeaderInfoQuery__
+ *
+ * To run a query within a React component, call `useGetHeaderInfoQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetHeaderInfoQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetHeaderInfoQuery({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
+ *   },
+ * });
+ */
+export function useGetHeaderInfoQuery(baseOptions?: Apollo.QueryHookOptions<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>(GetHeaderInfoDocument, options);
+      }
+export function useGetHeaderInfoLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>(GetHeaderInfoDocument, options);
+        }
+export function useGetHeaderInfoSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>(GetHeaderInfoDocument, options);
+        }
+export type GetHeaderInfoQueryHookResult = ReturnType<typeof useGetHeaderInfoQuery>;
+export type GetHeaderInfoLazyQueryHookResult = ReturnType<typeof useGetHeaderInfoLazyQuery>;
+export type GetHeaderInfoSuspenseQueryHookResult = ReturnType<typeof useGetHeaderInfoSuspenseQuery>;
+export type GetHeaderInfoQueryResult = Apollo.QueryResult<GetHeaderInfoQuery, GetHeaderInfoQueryVariables>;
+export const UpdateHeaderInfoDocument = gql`
+    mutation UpdateHeaderInfo($input: UpdateHeaderInfoInput!) {
+  updateHeaderInfo(input: $input) {
+    coupleNames
+    date
+    headerTitle
+    headerDescription
+  }
+}
+    `;
+export type UpdateHeaderInfoMutationFn = Apollo.MutationFunction<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>;
+
+/**
+ * __useUpdateHeaderInfoMutation__
+ *
+ * To run a mutation, you first call `useUpdateHeaderInfoMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateHeaderInfoMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateHeaderInfoMutation, { data, loading, error }] = useUpdateHeaderInfoMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateHeaderInfoMutation(baseOptions?: Apollo.MutationHookOptions<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>(UpdateHeaderInfoDocument, options);
+      }
+export type UpdateHeaderInfoMutationHookResult = ReturnType<typeof useUpdateHeaderInfoMutation>;
+export type UpdateHeaderInfoMutationResult = Apollo.MutationResult<UpdateHeaderInfoMutation>;
+export type UpdateHeaderInfoMutationOptions = Apollo.BaseMutationOptions<UpdateHeaderInfoMutation, UpdateHeaderInfoMutationVariables>;

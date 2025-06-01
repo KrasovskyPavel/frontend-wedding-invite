@@ -22,6 +22,7 @@ import {
 } from '@/schemas/guest/guest-form.schema';
 import {RadioGroup, RadioGroupItem} from '@/components/ui/common/radio-group';
 import {ToggleGroupSwipe} from '@/components/ui/common/toggle-group-swipe';
+import {Textarea} from '@/components/ui/common/textarea';
 
 export function GuestForm() {
     const router = useRouter();
@@ -62,8 +63,8 @@ export function GuestForm() {
         <Form {...form}>
             <form
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="flex flex-col">
-                <div className="flex gap-5">
+                className="flex flex-col mt-5 gap-5">
+                <div className="flex gap-5 flex-col md:flex-row">
                     <FormField
                         control={form.control}
                         name="name"
@@ -88,9 +89,47 @@ export function GuestForm() {
                                 <FormLabel>Контактный номер телефона</FormLabel>
                                 <FormControl>
                                     <Input
-                                        disabled={isLoadingLogin}
-                                        placeholder="+375"
                                         {...field}
+                                        onChange={(e) => {
+                                            let input = e.target.value;
+
+                                            if (!input.startsWith('+375 ')) {
+                                                input = '+375 ';
+                                            }
+
+                                            const digits = input
+                                                .slice(5)
+                                                .replace(/\D/g, '')
+                                                .slice(0, 9);
+
+                                            let formatted = '+375 ';
+
+                                            if (digits.length > 0)
+                                                formatted += digits.substring(
+                                                    0,
+                                                    2
+                                                );
+                                            if (digits.length >= 3)
+                                                formatted +=
+                                                    ' ' +
+                                                    digits.substring(2, 5);
+                                            if (digits.length >= 6)
+                                                formatted +=
+                                                    '-' +
+                                                    digits.substring(5, 7);
+                                            if (digits.length >= 8)
+                                                formatted +=
+                                                    '-' +
+                                                    digits.substring(7, 9);
+
+                                            field.onChange(formatted);
+                                        }}
+                                        value={field.value || '+375 '}
+                                        maxLength={17}
+                                        placeholder="+375 29 111-11-11"
+                                        disabled={isLoadingLogin}
+                                        type="tel"
+                                        inputMode="tel"
                                     />
                                 </FormControl>
                             </FormItem>
@@ -129,7 +168,7 @@ export function GuestForm() {
                                     onValueChange={field.onChange}
                                     value={field.value}
                                     defaultValue="champagne"
-                                    className="flex flex-wrap gap-4">
+                                    className="flex flex-wrap flex-col md:flex-row gap-4">
                                     <RadioGroupItem value="champagne">
                                         Шампанское
                                     </RadioGroupItem>
@@ -170,12 +209,9 @@ export function GuestForm() {
                     name="message"
                     render={({field}) => (
                         <FormItem>
-                            <FormLabel>
-                                Ваш предпочтительный вид алкоголя
-                            </FormLabel>
                             <FormControl>
                                 <Input
-                                    placeholder="Опишите ваш вариант"
+                                    placeholder="Ваш предпочтительный вид алкоголя"
                                     {...field}
                                 />
                             </FormControl>
@@ -192,9 +228,18 @@ export function GuestForm() {
                         <FormItem>
                             <FormLabel>Дополнительные пожелания</FormLabel>
                             <FormControl>
-                                <Input
+                                <Textarea
                                     placeholder="Например, диетические ограничения"
                                     {...field}
+                                    rows={1}
+                                    onInput={(e) => {
+                                        const target =
+                                            e.target as HTMLTextAreaElement;
+                                        target.style.height = 'auto';
+                                        target.style.height =
+                                            target.scrollHeight + 'px';
+                                        field.onChange(target.value);
+                                    }}
                                 />
                             </FormControl>
                             <FormMessage />
@@ -205,7 +250,7 @@ export function GuestForm() {
                 {/* Кнопка */}
                 <Button
                     type="submit"
-                    className="w-full bg-[#4BBB9B]"
+                    className="w-full h-[52px] rounded-[30px] font-manrope text-[16px] font-medium bg-[#4BBB9B]"
                     disabled={!form.formState.isValid}>
                     Отправить
                 </Button>

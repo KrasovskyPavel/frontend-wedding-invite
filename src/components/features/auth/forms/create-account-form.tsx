@@ -26,9 +26,15 @@ import {
 } from '@/components/ui/common/alert';
 import {CircleCheck} from 'lucide-react';
 import {toast} from 'sonner';
+import {authStore} from '@/store/auth/auth.store';
+import {useAuth} from '@/hooks/useAuth';
+import {useRouter} from 'next/router';
 
 export function CreateAccountForm() {
+    const router = useRouter();
     const [isSuccess, setIsSuccess] = useState(false);
+    const {setAccessToken, setUserId} = authStore();
+    const {auth} = useAuth();
 
     const form = useForm<TypeCreateAccountSchema>({
         resolver: zodResolver(createAccountSchema),
@@ -40,9 +46,13 @@ export function CreateAccountForm() {
     });
 
     const [create, {loading: isLoadingCreate}] = useCreateUserMutation({
-        onCompleted() {
+        onCompleted(data) {
             toast.success('Успешная регистрация!');
+            auth();
+            setAccessToken(data.register.accessToken);
+            setUserId(data.register.userId);
             setIsSuccess(true);
+            router.push('/');
         },
         onError(errors) {
             toast.error(errors.message);
