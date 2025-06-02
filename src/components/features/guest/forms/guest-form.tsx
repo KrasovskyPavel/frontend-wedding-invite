@@ -1,7 +1,7 @@
 'use client';
 
 import {useForm} from 'react-hook-form';
-import {useLoginUserMutation} from '@/graphql/generated/output';
+import {useUpdateGuestAnswersMutation} from '@/graphql/generated/output';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {
     Form,
@@ -14,7 +14,6 @@ import {
 import {Input} from '@/components/ui/common/input';
 import {Button} from '@/components/ui/common/button';
 import {toast} from 'sonner';
-import {useRouter} from 'next/navigation';
 import {useAuth} from '@/hooks/useAuth';
 import {
     guestFormSchema,
@@ -23,10 +22,12 @@ import {
 import {RadioGroup, RadioGroupItem} from '@/components/ui/common/radio-group';
 import {ToggleGroupSwipe} from '@/components/ui/common/toggle-group-swipe';
 import {Textarea} from '@/components/ui/common/textarea';
+import {useQueryVariables} from '@/hooks/useQueryVariables';
+import {CircleCheck} from 'lucide-react';
 
 export function GuestForm() {
-    const router = useRouter();
     const {auth} = useAuth();
+    const {variables} = useQueryVariables();
 
     const form = useForm<TypeGuestFormSchema>({
         resolver: zodResolver(guestFormSchema),
@@ -40,23 +41,41 @@ export function GuestForm() {
         },
     });
 
-    const [login, {loading: isLoadingLogin}] = useLoginUserMutation({
-        onCompleted() {
-            auth();
-            toast.success(
-                'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких.'
-            );
-            router.push('/dashboard');
-        },
-        onError(errors) {
-            toast.error(errors.message);
-        },
-    });
+    const [updateGuestAnswers, {loading: isLoadingLogin}] =
+        useUpdateGuestAnswersMutation({
+            onCompleted() {
+                auth();
+                toast.success(
+                    'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких 🥰',
+                    {
+                        duration: 8000,
+                        position: 'top-center',
+                        icon: (
+                            <CircleCheck className="text-[#4BBB9B] size-9 pr-3" />
+                        ),
+                        style: {
+                            marginTop: '20px',
+                            fontSize: '16px',
+                        },
+                    }
+                );
+                form.reset();
+            },
+            onError(errors) {
+                toast.error(errors.message, {position: 'top-center'});
+            },
+        });
 
     const {isValid} = form.formState;
 
     function onSubmit(data: TypeGuestFormSchema) {
-        console.log(data);
+        updateGuestAnswers({
+            variables: {
+                input: data,
+                userId: variables.userId,
+                publicSlug: variables.publicSlug,
+            },
+        });
     }
 
     return (

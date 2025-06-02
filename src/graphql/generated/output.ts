@@ -24,6 +24,16 @@ export type AuthModel = {
   userId: Scalars['String']['output'];
 };
 
+export type GuestsAnswerModel = {
+  __typename?: 'GuestsAnswerModel';
+  alcohol: Scalars['String']['output'];
+  attending: Scalars['Boolean']['output'];
+  message: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  phone: Scalars['String']['output'];
+  specialRequirements: Scalars['String']['output'];
+};
+
 export type LocationModel = {
   __typename?: 'LocationModel';
   address: Scalars['String']['output'];
@@ -41,6 +51,7 @@ export type Mutation = {
   __typename?: 'Mutation';
   login: AuthModel;
   register: AuthModel;
+  updateGuestAnswers: GuestsAnswerModel;
   updateHeaderInfo: WeddingHeaderModel;
   updateLocationInfo: LocationModel;
   updatePostscriptum: WeddingPostscriptumModel;
@@ -54,6 +65,13 @@ export type MutationLoginArgs = {
 
 export type MutationRegisterArgs = {
   data: RegisterInput;
+};
+
+
+export type MutationUpdateGuestAnswersArgs = {
+  input: UpdateGuestsAnswerInput;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -104,6 +122,15 @@ export type RegisterInput = {
   password: Scalars['String']['input'];
 };
 
+export type UpdateGuestsAnswerInput = {
+  alcohol: Scalars['String']['input'];
+  attending: Scalars['Boolean']['input'];
+  message?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  phone: Scalars['String']['input'];
+  specialRequirements?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type UpdateHeaderInfoInput = {
   coupleNames: Scalars['String']['input'];
   date: Scalars['String']['input'];
@@ -148,6 +175,15 @@ export type LoginUserMutationVariables = Exact<{
 
 
 export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string, userId: string } };
+
+export type UpdateGuestAnswersMutationVariables = Exact<{
+  input: UpdateGuestsAnswerInput;
+  userId?: InputMaybe<Scalars['String']['input']>;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message: string, specialRequirements: string } };
 
 export type UpdateHeaderInfoMutationVariables = Exact<{
   input: UpdateHeaderInfoInput;
@@ -263,6 +299,46 @@ export function useLoginUserMutation(baseOptions?: Apollo.MutationHookOptions<Lo
 export type LoginUserMutationHookResult = ReturnType<typeof useLoginUserMutation>;
 export type LoginUserMutationResult = Apollo.MutationResult<LoginUserMutation>;
 export type LoginUserMutationOptions = Apollo.BaseMutationOptions<LoginUserMutation, LoginUserMutationVariables>;
+export const UpdateGuestAnswersDocument = gql`
+    mutation updateGuestAnswers($input: UpdateGuestsAnswerInput!, $userId: String, $publicSlug: String) {
+  updateGuestAnswers(input: $input, userId: $userId, publicSlug: $publicSlug) {
+    name
+    phone
+    attending
+    alcohol
+    message
+    specialRequirements
+  }
+}
+    `;
+export type UpdateGuestAnswersMutationFn = Apollo.MutationFunction<UpdateGuestAnswersMutation, UpdateGuestAnswersMutationVariables>;
+
+/**
+ * __useUpdateGuestAnswersMutation__
+ *
+ * To run a mutation, you first call `useUpdateGuestAnswersMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateGuestAnswersMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateGuestAnswersMutation, { data, loading, error }] = useUpdateGuestAnswersMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
+ *   },
+ * });
+ */
+export function useUpdateGuestAnswersMutation(baseOptions?: Apollo.MutationHookOptions<UpdateGuestAnswersMutation, UpdateGuestAnswersMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateGuestAnswersMutation, UpdateGuestAnswersMutationVariables>(UpdateGuestAnswersDocument, options);
+      }
+export type UpdateGuestAnswersMutationHookResult = ReturnType<typeof useUpdateGuestAnswersMutation>;
+export type UpdateGuestAnswersMutationResult = Apollo.MutationResult<UpdateGuestAnswersMutation>;
+export type UpdateGuestAnswersMutationOptions = Apollo.BaseMutationOptions<UpdateGuestAnswersMutation, UpdateGuestAnswersMutationVariables>;
 export const UpdateHeaderInfoDocument = gql`
     mutation UpdateHeaderInfo($input: UpdateHeaderInfoInput!) {
   updateHeaderInfo(input: $input) {

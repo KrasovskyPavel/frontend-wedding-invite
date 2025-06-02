@@ -5,7 +5,7 @@ export const guestFormSchema = z.object({
     phone: z.string().min(17),
     attending: z.boolean(),
     alcohol: z.string(),
-    message: z.string().optional(),
+    message: z.string(),
     specialRequirements: z.string().optional(),
 });
 

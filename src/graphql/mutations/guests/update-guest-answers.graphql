@@ -1,0 +1,18 @@
+mutation updateGuestAnswers(
+    $input: UpdateGuestsAnswerInput!
+    $userId: String
+    $publicSlug: String
+) {
+    updateGuestAnswers(
+        input: $input
+        userId: $userId
+        publicSlug: $publicSlug
+    ) {
+        name
+        phone
+        attending
+        alcohol
+        message
+        specialRequirements
+    }
+}
