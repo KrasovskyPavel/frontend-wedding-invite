@@ -1,0 +1,7 @@
+query GetProgram($userId: String, $publicSlug: String) {
+    getProgram(userId: $userId, publicSlug: $publicSlug) {
+        time
+        title
+        description
+    }
+}

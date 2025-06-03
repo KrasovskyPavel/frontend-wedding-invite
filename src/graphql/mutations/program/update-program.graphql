@@ -1,0 +1,7 @@
+mutation UpdateProgram($input: UpdateProgramInput!) {
+    updateProgram(input: $input) {
+        time
+        title
+        description
+    }
+}

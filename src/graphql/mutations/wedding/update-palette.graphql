@@ -1,0 +1,5 @@
+mutation UpdatePalette($input: UpdatePaletteInput!) {
+    updatePalette(input: $input) {
+        palette
+    }
+}

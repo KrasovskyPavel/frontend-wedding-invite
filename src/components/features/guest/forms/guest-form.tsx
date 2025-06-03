@@ -270,7 +270,7 @@ export function GuestForm() {
                 <Button
                     type="submit"
                     className="w-full h-[52px] rounded-[30px] font-manrope text-[16px] font-medium bg-[#4BBB9B]"
-                    disabled={!form.formState.isValid}>
+                    disabled={!isValid}>
                     Отправить
                 </Button>
             </form>

@@ -2,32 +2,83 @@
 import {motion, useInView} from 'framer-motion';
 import {Title} from '../common/title';
 import {ColorPickerPopover} from '../../features/color-picker-popover/color-picker-popover';
-import {useState, useRef} from 'react';
+import {useState, useRef, useEffect} from 'react';
+import {authStore} from '@/store/auth/auth.store';
+import {useQueryVariables} from '@/hooks/useQueryVariables';
+import {originalColors} from '@/constants/colors';
+import {
+    useGetPaletteQuery,
+    useUpdatePaletteMutation,
+} from '@/graphql/generated/output';
+import {Button} from '../common/button';
 
 export default function DressCode() {
+    const {isAuthenticated} = authStore();
     const ref = useRef(null);
     const isInView = useInView(ref, {once: true, amount: 0.3});
 
-    const initial = [
-        ['#FAF4DA', '#FAF8CF', '#D2DEDA', '#E3EBEE', '#E2CFE2'],
-        ['#FAF8CF', '#CFD5B3', '#AFC2BC', '#D7E2E8', '#C5A4BF'],
-        ['#F4E8B8', '#CDDABE', '#98B2A7', '#CBDDF1', '#E2CFE2'],
-        ['#F2DCC5', '#D1D3C6', '#E3ECE9', '#CED9F9', '#D9D2D9'],
-        ['#F5C89F', '#DCE1C1', '#EBF1E5', '#ABC4DA', '#F6F0FE'],
-    ];
+    const [isEditing, setIsEditing] = useState(false);
+    const {variables, shouldFetch} = useQueryVariables();
 
-    const [grid, setGrid] = useState<string[][]>(initial);
+    const [colors, setColors] = useState<string[]>(originalColors);
+    const [initialColors, setInitialColors] = useState<string[]>([]);
 
-    const updateCellColor = (
-        rowIndex: number,
-        columnIndex: number,
-        newColor: string
-    ) => {
-        setGrid((previousGrid) => {
-            const gridCopy = previousGrid.map((row) => [...row]);
-            gridCopy[rowIndex][columnIndex] = newColor;
-            return gridCopy;
+    const {data} = useGetPaletteQuery({
+        variables,
+        fetchPolicy: 'network-only',
+        skip: !shouldFetch,
+    });
+
+    useEffect(() => {
+        if (data?.getPalette) {
+            const {palette} = data.getPalette;
+
+            setInitialColors(palette);
+
+            setColors(palette);
+        }
+    }, [data]);
+
+    const [updatePalette] = useUpdatePaletteMutation();
+
+    const handleSave = async () => {
+        const {data} = await updatePalette({
+            variables: {
+                input: {
+                    palette: colors,
+                },
+            },
         });
+
+        if (data?.updatePalette) {
+            const {palette} = data.updatePalette;
+
+            setInitialColors(palette);
+
+            setColors(palette);
+        }
+
+        setIsEditing(false);
+    };
+
+    const updateCellColor = (index: number, newColor: string) => {
+        setColors((prev) => {
+            const updated = [...prev];
+            updated[index] = newColor;
+            return updated;
+        });
+        setIsEditing(true);
+    };
+
+    const cancelEditing = () => {
+        if (initialColors.length > 0) {
+            setColors(initialColors);
+        }
+        setIsEditing(false);
+    };
+
+    const resetColors = () => {
+        setColors(originalColors);
     };
 
     return (
@@ -62,21 +113,34 @@ export default function DressCode() {
                     }
                     transition={{duration: 0.8}}>
                     <div className="grid grid-cols-5 gap-3 w-fit">
-                        {grid.map((row, i) =>
-                            row.map((col, j) => (
-                                <ColorPickerPopover
-                                    key={`${i}-${j}`}
-                                    color={col}
-                                    onChange={(newCol) =>
-                                        updateCellColor(i, j, newCol)
-                                    }
-                                />
-                            ))
-                        )}
+                        {colors.map((color, index) => (
+                            <ColorPickerPopover
+                                isAuthenticated={isAuthenticated}
+                                key={index}
+                                color={color}
+                                onChange={(newColor) =>
+                                    updateCellColor(index, newColor)
+                                }
+                            />
+                        ))}
                     </div>
                     <span className="w-full text-[14px] text-[#838A87]">
                         Пример цветовой палитры
                     </span>
+                    {isEditing && (
+                        <div className="flex gap-2 pt-2 mt-3">
+                            <Button onClick={handleSave}>Сохранить</Button>
+                            <Button variant="secondary" onClick={cancelEditing}>
+                                Отмена
+                            </Button>
+                            <Button
+                                className="hover:bg-red-100"
+                                variant="secondary"
+                                onClick={resetColors}>
+                                Сброс
+                            </Button>
+                        </div>
+                    )}
                 </motion.div>
             </div>
         </div>

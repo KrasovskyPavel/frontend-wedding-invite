@@ -18,14 +18,12 @@ export type Scalars = {
 };
 
 export type AuthModel = {
-  __typename?: 'AuthModel';
   accessToken: Scalars['String']['output'];
   refreshToken: Scalars['String']['output'];
   userId: Scalars['String']['output'];
 };
 
 export type GuestsAnswerModel = {
-  __typename?: 'GuestsAnswerModel';
   alcohol: Scalars['String']['output'];
   attending: Scalars['Boolean']['output'];
   message: Scalars['String']['output'];
@@ -35,7 +33,6 @@ export type GuestsAnswerModel = {
 };
 
 export type LocationModel = {
-  __typename?: 'LocationModel';
   address: Scalars['String']['output'];
   mapLink: Scalars['String']['output'];
   name: Scalars['String']['output'];
@@ -48,13 +45,14 @@ export type LoginInput = {
 };
 
 export type Mutation = {
-  __typename?: 'Mutation';
   login: AuthModel;
   register: AuthModel;
   updateGuestAnswers: GuestsAnswerModel;
   updateHeaderInfo: WeddingHeaderModel;
   updateLocationInfo: LocationModel;
+  updatePalette: WeddingPaletteModel;
   updatePostscriptum: WeddingPostscriptumModel;
+  updateProgram: Array<ProgramItemModel>;
 };
 
 
@@ -85,15 +83,32 @@ export type MutationUpdateLocationInfoArgs = {
 };
 
 
+export type MutationUpdatePaletteArgs = {
+  input: UpdatePaletteInput;
+};
+
+
 export type MutationUpdatePostscriptumArgs = {
   input: UpdatePostscriptumInput;
 };
 
+
+export type MutationUpdateProgramArgs = {
+  input: UpdateProgramInput;
+};
+
+export type ProgramItemModel = {
+  description: Scalars['String']['output'];
+  time: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
 export type Query = {
-  __typename?: 'Query';
   getHeaderInfo: WeddingHeaderModel;
   getLocationInfo: LocationModel;
+  getPalette: WeddingPaletteModel;
   getPostscriptum: WeddingPostscriptumModel;
+  getProgram: Array<ProgramItemModel>;
   logout: AuthModel;
   refresh: AuthModel;
 };
@@ -111,7 +126,19 @@ export type QueryGetLocationInfoArgs = {
 };
 
 
+export type QueryGetPaletteArgs = {
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type QueryGetPostscriptumArgs = {
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGetProgramArgs = {
   publicSlug?: InputMaybe<Scalars['String']['input']>;
   userId?: InputMaybe<Scalars['String']['input']>;
 };
@@ -145,20 +172,37 @@ export type UpdateLocationInfoInput = {
   photo: Scalars['String']['input'];
 };
 
+export type UpdatePaletteInput = {
+  palette: Array<Scalars['String']['input']>;
+};
+
 export type UpdatePostscriptumInput = {
   postscriptum: Scalars['String']['input'];
 };
 
+export type UpdateProgramInput = {
+  program: Array<UpdateProgramItemInput>;
+};
+
+export type UpdateProgramItemInput = {
+  description: Scalars['String']['input'];
+  id?: InputMaybe<Scalars['String']['input']>;
+  time: Scalars['String']['input'];
+  title: Scalars['String']['input'];
+};
+
 export type WeddingHeaderModel = {
-  __typename?: 'WeddingHeaderModel';
   coupleNames: Scalars['String']['output'];
   date: Scalars['String']['output'];
   headerDescription: Scalars['String']['output'];
   headerTitle: Scalars['String']['output'];
 };
 
+export type WeddingPaletteModel = {
+  palette: Array<Scalars['String']['output']>;
+};
+
 export type WeddingPostscriptumModel = {
-  __typename?: 'WeddingPostscriptumModel';
   postscriptum: Scalars['String']['output'];
 };
 
@@ -167,14 +211,14 @@ export type CreateUserMutationVariables = Exact<{
 }>;
 
 
-export type CreateUserMutation = { __typename?: 'Mutation', register: { __typename?: 'AuthModel', accessToken: string, userId: string } };
+export type CreateUserMutation = { register: { accessToken: string, userId: string } };
 
 export type LoginUserMutationVariables = Exact<{
   data: LoginInput;
 }>;
 
 
-export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string, userId: string } };
+export type LoginUserMutation = { login: { accessToken: string, userId: string } };
 
 export type UpdateGuestAnswersMutationVariables = Exact<{
   input: UpdateGuestsAnswerInput;
@@ -183,28 +227,42 @@ export type UpdateGuestAnswersMutationVariables = Exact<{
 }>;
 
 
-export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message: string, specialRequirements: string } };
+export type UpdateGuestAnswersMutation = { updateGuestAnswers: { name: string, phone: string, attending: boolean, alcohol: string, message: string, specialRequirements: string } };
+
+export type UpdateProgramMutationVariables = Exact<{
+  input: UpdateProgramInput;
+}>;
+
+
+export type UpdateProgramMutation = { updateProgram: Array<{ time: string, title: string, description: string }> };
 
 export type UpdateHeaderInfoMutationVariables = Exact<{
   input: UpdateHeaderInfoInput;
 }>;
 
 
-export type UpdateHeaderInfoMutation = { __typename?: 'Mutation', updateHeaderInfo: { __typename?: 'WeddingHeaderModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+export type UpdateHeaderInfoMutation = { updateHeaderInfo: { coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
 
 export type UpdateLocationInfoMutationVariables = Exact<{
   input: UpdateLocationInfoInput;
 }>;
 
 
-export type UpdateLocationInfoMutation = { __typename?: 'Mutation', updateLocationInfo: { __typename?: 'LocationModel', name: string, address: string, mapLink: string, photo: string } };
+export type UpdateLocationInfoMutation = { updateLocationInfo: { name: string, address: string, mapLink: string, photo: string } };
+
+export type UpdatePaletteMutationVariables = Exact<{
+  input: UpdatePaletteInput;
+}>;
+
+
+export type UpdatePaletteMutation = { updatePalette: { palette: Array<string> } };
 
 export type UpdatePostscriptumMutationVariables = Exact<{
   input: UpdatePostscriptumInput;
 }>;
 
 
-export type UpdatePostscriptumMutation = { __typename?: 'Mutation', updatePostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
+export type UpdatePostscriptumMutation = { updatePostscriptum: { postscriptum: string } };
 
 export type GetHeaderInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -212,7 +270,7 @@ export type GetHeaderInfoQueryVariables = Exact<{
 }>;
 
 
-export type GetHeaderInfoQuery = { __typename?: 'Query', getHeaderInfo: { __typename?: 'WeddingHeaderModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+export type GetHeaderInfoQuery = { getHeaderInfo: { coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
 
 export type GetLocationInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -220,7 +278,15 @@ export type GetLocationInfoQueryVariables = Exact<{
 }>;
 
 
-export type GetLocationInfoQuery = { __typename?: 'Query', getLocationInfo: { __typename?: 'LocationModel', name: string, address: string, mapLink: string, photo: string } };
+export type GetLocationInfoQuery = { getLocationInfo: { name: string, address: string, mapLink: string, photo: string } };
+
+export type GetPaletteQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars['String']['input']>;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetPaletteQuery = { getPalette: { palette: Array<string> } };
 
 export type GetPostscriptumQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -228,7 +294,15 @@ export type GetPostscriptumQueryVariables = Exact<{
 }>;
 
 
-export type GetPostscriptumQuery = { __typename?: 'Query', getPostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
+export type GetPostscriptumQuery = { getPostscriptum: { postscriptum: string } };
+
+export type GetProgramQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars['String']['input']>;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetProgramQuery = { getProgram: Array<{ time: string, title: string, description: string }> };
 
 
 export const CreateUserDocument = gql`
@@ -339,6 +413,41 @@ export function useUpdateGuestAnswersMutation(baseOptions?: Apollo.MutationHookO
 export type UpdateGuestAnswersMutationHookResult = ReturnType<typeof useUpdateGuestAnswersMutation>;
 export type UpdateGuestAnswersMutationResult = Apollo.MutationResult<UpdateGuestAnswersMutation>;
 export type UpdateGuestAnswersMutationOptions = Apollo.BaseMutationOptions<UpdateGuestAnswersMutation, UpdateGuestAnswersMutationVariables>;
+export const UpdateProgramDocument = gql`
+    mutation UpdateProgram($input: UpdateProgramInput!) {
+  updateProgram(input: $input) {
+    time
+    title
+    description
+  }
+}
+    `;
+export type UpdateProgramMutationFn = Apollo.MutationFunction<UpdateProgramMutation, UpdateProgramMutationVariables>;
+
+/**
+ * __useUpdateProgramMutation__
+ *
+ * To run a mutation, you first call `useUpdateProgramMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateProgramMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateProgramMutation, { data, loading, error }] = useUpdateProgramMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateProgramMutation(baseOptions?: Apollo.MutationHookOptions<UpdateProgramMutation, UpdateProgramMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateProgramMutation, UpdateProgramMutationVariables>(UpdateProgramDocument, options);
+      }
+export type UpdateProgramMutationHookResult = ReturnType<typeof useUpdateProgramMutation>;
+export type UpdateProgramMutationResult = Apollo.MutationResult<UpdateProgramMutation>;
+export type UpdateProgramMutationOptions = Apollo.BaseMutationOptions<UpdateProgramMutation, UpdateProgramMutationVariables>;
 export const UpdateHeaderInfoDocument = gql`
     mutation UpdateHeaderInfo($input: UpdateHeaderInfoInput!) {
   updateHeaderInfo(input: $input) {
@@ -411,6 +520,39 @@ export function useUpdateLocationInfoMutation(baseOptions?: Apollo.MutationHookO
 export type UpdateLocationInfoMutationHookResult = ReturnType<typeof useUpdateLocationInfoMutation>;
 export type UpdateLocationInfoMutationResult = Apollo.MutationResult<UpdateLocationInfoMutation>;
 export type UpdateLocationInfoMutationOptions = Apollo.BaseMutationOptions<UpdateLocationInfoMutation, UpdateLocationInfoMutationVariables>;
+export const UpdatePaletteDocument = gql`
+    mutation UpdatePalette($input: UpdatePaletteInput!) {
+  updatePalette(input: $input) {
+    palette
+  }
+}
+    `;
+export type UpdatePaletteMutationFn = Apollo.MutationFunction<UpdatePaletteMutation, UpdatePaletteMutationVariables>;
+
+/**
+ * __useUpdatePaletteMutation__
+ *
+ * To run a mutation, you first call `useUpdatePaletteMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdatePaletteMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updatePaletteMutation, { data, loading, error }] = useUpdatePaletteMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdatePaletteMutation(baseOptions?: Apollo.MutationHookOptions<UpdatePaletteMutation, UpdatePaletteMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdatePaletteMutation, UpdatePaletteMutationVariables>(UpdatePaletteDocument, options);
+      }
+export type UpdatePaletteMutationHookResult = ReturnType<typeof useUpdatePaletteMutation>;
+export type UpdatePaletteMutationResult = Apollo.MutationResult<UpdatePaletteMutation>;
+export type UpdatePaletteMutationOptions = Apollo.BaseMutationOptions<UpdatePaletteMutation, UpdatePaletteMutationVariables>;
 export const UpdatePostscriptumDocument = gql`
     mutation UpdatePostscriptum($input: UpdatePostscriptumInput!) {
   updatePostscriptum(input: $input) {
@@ -532,6 +674,47 @@ export type GetLocationInfoQueryHookResult = ReturnType<typeof useGetLocationInf
 export type GetLocationInfoLazyQueryHookResult = ReturnType<typeof useGetLocationInfoLazyQuery>;
 export type GetLocationInfoSuspenseQueryHookResult = ReturnType<typeof useGetLocationInfoSuspenseQuery>;
 export type GetLocationInfoQueryResult = Apollo.QueryResult<GetLocationInfoQuery, GetLocationInfoQueryVariables>;
+export const GetPaletteDocument = gql`
+    query GetPalette($userId: String, $publicSlug: String) {
+  getPalette(userId: $userId, publicSlug: $publicSlug) {
+    palette
+  }
+}
+    `;
+
+/**
+ * __useGetPaletteQuery__
+ *
+ * To run a query within a React component, call `useGetPaletteQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPaletteQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPaletteQuery({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
+ *   },
+ * });
+ */
+export function useGetPaletteQuery(baseOptions?: Apollo.QueryHookOptions<GetPaletteQuery, GetPaletteQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPaletteQuery, GetPaletteQueryVariables>(GetPaletteDocument, options);
+      }
+export function useGetPaletteLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPaletteQuery, GetPaletteQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPaletteQuery, GetPaletteQueryVariables>(GetPaletteDocument, options);
+        }
+export function useGetPaletteSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPaletteQuery, GetPaletteQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPaletteQuery, GetPaletteQueryVariables>(GetPaletteDocument, options);
+        }
+export type GetPaletteQueryHookResult = ReturnType<typeof useGetPaletteQuery>;
+export type GetPaletteLazyQueryHookResult = ReturnType<typeof useGetPaletteLazyQuery>;
+export type GetPaletteSuspenseQueryHookResult = ReturnType<typeof useGetPaletteSuspenseQuery>;
+export type GetPaletteQueryResult = Apollo.QueryResult<GetPaletteQuery, GetPaletteQueryVariables>;
 export const GetPostscriptumDocument = gql`
     query GetPostscriptum($userId: String, $publicSlug: String) {
   getPostscriptum(userId: $userId, publicSlug: $publicSlug) {
@@ -573,3 +756,46 @@ export type GetPostscriptumQueryHookResult = ReturnType<typeof useGetPostscriptu
 export type GetPostscriptumLazyQueryHookResult = ReturnType<typeof useGetPostscriptumLazyQuery>;
 export type GetPostscriptumSuspenseQueryHookResult = ReturnType<typeof useGetPostscriptumSuspenseQuery>;
 export type GetPostscriptumQueryResult = Apollo.QueryResult<GetPostscriptumQuery, GetPostscriptumQueryVariables>;
+export const GetProgramDocument = gql`
+    query GetProgram($userId: String, $publicSlug: String) {
+  getProgram(userId: $userId, publicSlug: $publicSlug) {
+    time
+    title
+    description
+  }
+}
+    `;
+
+/**
+ * __useGetProgramQuery__
+ *
+ * To run a query within a React component, call `useGetProgramQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetProgramQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetProgramQuery({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
+ *   },
+ * });
+ */
+export function useGetProgramQuery(baseOptions?: Apollo.QueryHookOptions<GetProgramQuery, GetProgramQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetProgramQuery, GetProgramQueryVariables>(GetProgramDocument, options);
+      }
+export function useGetProgramLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetProgramQuery, GetProgramQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetProgramQuery, GetProgramQueryVariables>(GetProgramDocument, options);
+        }
+export function useGetProgramSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetProgramQuery, GetProgramQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetProgramQuery, GetProgramQueryVariables>(GetProgramDocument, options);
+        }
+export type GetProgramQueryHookResult = ReturnType<typeof useGetProgramQuery>;
+export type GetProgramLazyQueryHookResult = ReturnType<typeof useGetProgramLazyQuery>;
+export type GetProgramSuspenseQueryHookResult = ReturnType<typeof useGetProgramSuspenseQuery>;
+export type GetProgramQueryResult = Apollo.QueryResult<GetProgramQuery, GetProgramQueryVariables>;
