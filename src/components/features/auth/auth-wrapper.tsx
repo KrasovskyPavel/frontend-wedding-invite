@@ -22,13 +22,13 @@ export function AuthWrapper({
     backButtonHref,
 }: PropsWithChildren<Props>) {
     return (
-        <div className="flex h-full items-center justify-center">
+        <div className="flex h-full items-center justify-center p-4 bg-[#EFF4F2]">
             <Card className="w-[450px]">
-                <CardHeader className="flex-row items-center justify-center gap-x-4">
+                <CardHeader className="flex flex-row items-center justify-center gap-x-4">
                     <CardTitle>{heading}</CardTitle>
                 </CardHeader>
                 <CardContent>{children}</CardContent>
-                <CardFooter className="-mt-2">
+                <CardFooter className="-mt-2 flex flex-col gap-2">
                     {backButtonLabel && backButtonHref && (
                         <Button variant="ghost" className="w-full">
                             <Link href={backButtonHref}>{backButtonLabel}</Link>

@@ -8,7 +8,7 @@ import {
 import {setContext} from '@apollo/client/link/context';
 
 const httpLink = new HttpLink({
-    uri: process.env.NEXT_PUBLIC_SERVER_URL,
+    uri: process.env.NEXT_PUBLIC_SERVER_URL_GRAPHQL,
     credentials: 'include',
 });
 

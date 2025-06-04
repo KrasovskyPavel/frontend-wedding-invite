@@ -77,9 +77,9 @@ export default function Postscriptum() {
                 ref={ref}>
                 <motion.div
                     className="flex-1 flex flex-col"
-                    initial={{opacity: 0, x: -50}}
+                    initial={{opacity: 0, x: 50}}
                     animate={
-                        isInView ? {opacity: 1, x: 0} : {opacity: 0, x: -50}
+                        isInView ? {opacity: 1, x: 0} : {opacity: 0, x: 50}
                     }
                     transition={{duration: 0.8}}>
                     <Title text="Постскриптум" size="xl" />

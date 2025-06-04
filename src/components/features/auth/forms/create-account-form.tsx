@@ -108,7 +108,7 @@ export function CreateAccountForm() {
                             control={form.control}
                             name="email"
                             render={({field}) => (
-                                <FormItem>
+                                <FormItem className="mt-2">
                                     <FormLabel>Почта</FormLabel>
                                     <FormControl>
                                         <Input
@@ -127,7 +127,7 @@ export function CreateAccountForm() {
                             control={form.control}
                             name="password"
                             render={({field}) => (
-                                <FormItem>
+                                <FormItem className="mt-2">
                                     <FormLabel>Пароль</FormLabel>
                                     <FormControl>
                                         <Input
@@ -144,7 +144,7 @@ export function CreateAccountForm() {
                             )}
                         />
                         <Button
-                            className="mt-2 w-full cursor-pointer"
+                            className="mt-4 w-full h-12 rounded-[30px] cursor-pointer"
                             disabled={!isValid || isLoadingCreate}>
                             Зарегистрироваться
                         </Button>

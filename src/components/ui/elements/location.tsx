@@ -14,6 +14,9 @@ import {
 import {Input} from '../common/input';
 import {Button} from '../common/button';
 import {Textarea} from '../common/textarea';
+import {uploadWeddingPhoto} from '@/utils/uploadFile';
+import {toast} from 'sonner';
+import Loader from './loader';
 
 export default function Location() {
     const {isAuthenticated} = authStore();
@@ -21,14 +24,18 @@ export default function Location() {
     const isInView = useInView(ref, {once: true, amount: 0.3});
 
     const [isEditing, setIsEditing] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
     const {variables, shouldFetch} = useQueryVariables();
 
     const [name, setName] = useState('');
     const [address, setAddress] = useState('');
+    const [photoUrl, setPhotoUrl] = useState('');
 
     const [initialLocationInfo, setInitialLocationInfo] = useState<{
         name: string;
         address: string;
+        photoUrl: string;
     } | null>(null);
 
     const {data} = useGetLocationInfoQuery({
@@ -39,19 +46,50 @@ export default function Location() {
 
     useEffect(() => {
         if (data?.getLocationInfo) {
-            const {name, address} = data.getLocationInfo;
+            const {name, address, photo} = data.getLocationInfo;
 
             setInitialLocationInfo({
                 name,
                 address,
+                photoUrl: photo,
             });
 
             setName(name);
             setAddress(address);
+            setPhotoUrl(photo);
         }
     }, [data]);
 
     const [updateLocationInfo] = useUpdateLocationInfoMutation();
+
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        try {
+            setIsUploading(true);
+            const url = await uploadWeddingPhoto(file, 'location');
+
+            if (url) {
+                setPhotoUrl(url);
+                await updateLocationInfo({
+                    variables: {
+                        input: {
+                            name,
+                            address,
+                            photo: url,
+                            mapLink: '',
+                        },
+                    },
+                });
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки файла:', error);
+            toast.error('Ошибка загрузки файла');
+        } finally {
+            setTimeout(() => setIsUploading(false), 2000);
+        }
+    };
 
     const handleSave = async () => {
         const {data} = await updateLocationInfo({
@@ -59,22 +97,24 @@ export default function Location() {
                 input: {
                     name,
                     address,
+                    photo: photoUrl,
                     mapLink: '',
-                    photo: '',
                 },
             },
         });
 
         if (data?.updateLocationInfo) {
-            const {name, address} = data.updateLocationInfo;
+            const {name, address, photo} = data.updateLocationInfo;
 
             setInitialLocationInfo({
                 name,
                 address,
+                photoUrl: photo,
             });
 
             setName(name);
             setAddress(address);
+            setPhotoUrl(photo);
         }
 
         setIsEditing(false);
@@ -84,6 +124,7 @@ export default function Location() {
         if (initialLocationInfo) {
             setName(initialLocationInfo.name);
             setAddress(initialLocationInfo.address);
+            setPhotoUrl(initialLocationInfo.photoUrl);
         }
         setIsEditing(false);
     };
@@ -103,16 +144,37 @@ export default function Location() {
                         animate={
                             isInView ? {opacity: 1, x: 0} : {opacity: 0, x: -50}
                         }
-                        transition={{duration: 0.8}}>
-                        <Image
-                            src={location}
-                            fill
-                            sizes="100%"
-                            quality={100}
-                            alt="location"
-                            className="object-cover"
-                            priority
-                        />
+                        transition={{duration: 0.8, delay: 2}}
+                        onMouseEnter={() => setIsHovered(true)}
+                        onMouseLeave={() => setIsHovered(false)}>
+                        {isUploading || !photoUrl ? (
+                            <Loader />
+                        ) : (
+                            <Image
+                                src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${photoUrl}`}
+                                fill
+                                sizes="100%"
+                                quality={100}
+                                alt="location"
+                                className={`object-cover transition duration-500 ${
+                                    isHovered ? 'blur-sm scale-105' : ''
+                                }`}
+                                priority
+                            />
+                        )}
+                        {isAuthenticated && isHovered && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <label className="cursor-pointer font-manrope bg-white text-black px-4 py-2 rounded-lg hover:bg-[#4BBB9B] hover:text-white transition-colors">
+                                    Загрузить фото
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={handleFileUpload}
+                                    />
+                                </label>
+                            </div>
+                        )}
                     </motion.div>
                     <motion.div
                         className="flex-1 flex flex-col"
@@ -120,7 +182,7 @@ export default function Location() {
                         animate={
                             isInView ? {opacity: 1, x: 0} : {opacity: 0, x: 50}
                         }
-                        transition={{duration: 0.8}}>
+                        transition={{duration: 0.8, delay: 2}}>
                         {isEditing ? (
                             <>
                                 <span className="text-[14px] lg:text-[16px]">

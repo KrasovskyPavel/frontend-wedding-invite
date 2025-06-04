@@ -54,9 +54,9 @@ export function LoginForm() {
 
     return (
         <AuthWrapper
-            heading="Регистрация в Wedding Invite"
-            backButtonLabel="Есть учетная запись? Войти"
-            backButtonHref="/account/login">
+            heading="Авторизация в Wedding Invite"
+            backButtonLabel="Нет аккаунта? Зарегистрируйтесь"
+            backButtonHref="/account/create">
             <Form {...form}>
                 <form
                     onSubmit={form.handleSubmit(onSubmit)}
@@ -84,7 +84,7 @@ export function LoginForm() {
                         control={form.control}
                         name="password"
                         render={({field}) => (
-                            <FormItem>
+                            <FormItem className="mt-2">
                                 <FormLabel>Пароль</FormLabel>
                                 <FormControl>
                                     <Input
@@ -101,7 +101,7 @@ export function LoginForm() {
                         )}
                     />
                     <Button
-                        className="mt-2 w-full cursor-pointer"
+                        className="mt-4 w-full h-12 rounded-[30px] cursor-pointer"
                         disabled={!isValid || isLoadingLogin}>
                         Войти
                     </Button>

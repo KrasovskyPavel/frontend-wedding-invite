@@ -134,7 +134,7 @@ export default function Program() {
                                 <div
                                     className="flex flex-col mb-6 p-4 bg-white rounded-lg"
                                     key={index}>
-                                    <div className="flex gap-3 mb-3">
+                                    <div className="flex flex-col md:flex-row gap-3 mb-3">
                                         <Input
                                             value={item.time}
                                             onChange={(e) =>
