@@ -11,7 +11,7 @@ import {Button} from '../common/button';
 import {Input} from '../common/input';
 import {Textarea} from '../common/textarea';
 import {authStore} from '@/store/auth/auth.store';
-import {formatTimeInput} from '@/lib/format-tipe-input';
+import {formatTimeInput} from '@/utils/format-tipe-input';
 
 export default function Program() {
     const {isAuthenticated} = authStore();

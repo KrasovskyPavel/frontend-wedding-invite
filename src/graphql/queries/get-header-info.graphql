@@ -4,5 +4,6 @@ query GetHeaderInfo($userId: String, $publicSlug: String) {
         date
         headerTitle
         headerDescription
+        photoUrl
     }
 }

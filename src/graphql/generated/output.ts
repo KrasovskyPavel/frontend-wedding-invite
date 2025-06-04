@@ -18,12 +18,14 @@ export type Scalars = {
 };
 
 export type AuthModel = {
+  __typename?: 'AuthModel';
   accessToken: Scalars['String']['output'];
   refreshToken: Scalars['String']['output'];
   userId: Scalars['String']['output'];
 };
 
 export type GuestsAnswerModel = {
+  __typename?: 'GuestsAnswerModel';
   alcohol: Scalars['String']['output'];
   attending: Scalars['Boolean']['output'];
   message: Scalars['String']['output'];
@@ -33,6 +35,7 @@ export type GuestsAnswerModel = {
 };
 
 export type LocationModel = {
+  __typename?: 'LocationModel';
   address: Scalars['String']['output'];
   mapLink: Scalars['String']['output'];
   name: Scalars['String']['output'];
@@ -45,6 +48,7 @@ export type LoginInput = {
 };
 
 export type Mutation = {
+  __typename?: 'Mutation';
   login: AuthModel;
   register: AuthModel;
   updateGuestAnswers: GuestsAnswerModel;
@@ -98,12 +102,14 @@ export type MutationUpdateProgramArgs = {
 };
 
 export type ProgramItemModel = {
+  __typename?: 'ProgramItemModel';
   description: Scalars['String']['output'];
   time: Scalars['String']['output'];
   title: Scalars['String']['output'];
 };
 
 export type Query = {
+  __typename?: 'Query';
   getHeaderInfo: WeddingHeaderModel;
   getLocationInfo: LocationModel;
   getPalette: WeddingPaletteModel;
@@ -192,17 +198,21 @@ export type UpdateProgramItemInput = {
 };
 
 export type WeddingHeaderModel = {
+  __typename?: 'WeddingHeaderModel';
   coupleNames: Scalars['String']['output'];
   date: Scalars['String']['output'];
   headerDescription: Scalars['String']['output'];
   headerTitle: Scalars['String']['output'];
+  photoUrl: Scalars['String']['output'];
 };
 
 export type WeddingPaletteModel = {
+  __typename?: 'WeddingPaletteModel';
   palette: Array<Scalars['String']['output']>;
 };
 
 export type WeddingPostscriptumModel = {
+  __typename?: 'WeddingPostscriptumModel';
   postscriptum: Scalars['String']['output'];
 };
 
@@ -211,14 +221,14 @@ export type CreateUserMutationVariables = Exact<{
 }>;
 
 
-export type CreateUserMutation = { register: { accessToken: string, userId: string } };
+export type CreateUserMutation = { __typename?: 'Mutation', register: { __typename?: 'AuthModel', accessToken: string, userId: string } };
 
 export type LoginUserMutationVariables = Exact<{
   data: LoginInput;
 }>;
 
 
-export type LoginUserMutation = { login: { accessToken: string, userId: string } };
+export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string, userId: string } };
 
 export type UpdateGuestAnswersMutationVariables = Exact<{
   input: UpdateGuestsAnswerInput;
@@ -227,42 +237,42 @@ export type UpdateGuestAnswersMutationVariables = Exact<{
 }>;
 
 
-export type UpdateGuestAnswersMutation = { updateGuestAnswers: { name: string, phone: string, attending: boolean, alcohol: string, message: string, specialRequirements: string } };
+export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message: string, specialRequirements: string } };
 
 export type UpdateProgramMutationVariables = Exact<{
   input: UpdateProgramInput;
 }>;
 
 
-export type UpdateProgramMutation = { updateProgram: Array<{ time: string, title: string, description: string }> };
+export type UpdateProgramMutation = { __typename?: 'Mutation', updateProgram: Array<{ __typename?: 'ProgramItemModel', time: string, title: string, description: string }> };
 
 export type UpdateHeaderInfoMutationVariables = Exact<{
   input: UpdateHeaderInfoInput;
 }>;
 
 
-export type UpdateHeaderInfoMutation = { updateHeaderInfo: { coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+export type UpdateHeaderInfoMutation = { __typename?: 'Mutation', updateHeaderInfo: { __typename?: 'WeddingHeaderModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
 
 export type UpdateLocationInfoMutationVariables = Exact<{
   input: UpdateLocationInfoInput;
 }>;
 
 
-export type UpdateLocationInfoMutation = { updateLocationInfo: { name: string, address: string, mapLink: string, photo: string } };
+export type UpdateLocationInfoMutation = { __typename?: 'Mutation', updateLocationInfo: { __typename?: 'LocationModel', name: string, address: string, mapLink: string, photo: string } };
 
 export type UpdatePaletteMutationVariables = Exact<{
   input: UpdatePaletteInput;
 }>;
 
 
-export type UpdatePaletteMutation = { updatePalette: { palette: Array<string> } };
+export type UpdatePaletteMutation = { __typename?: 'Mutation', updatePalette: { __typename?: 'WeddingPaletteModel', palette: Array<string> } };
 
 export type UpdatePostscriptumMutationVariables = Exact<{
   input: UpdatePostscriptumInput;
 }>;
 
 
-export type UpdatePostscriptumMutation = { updatePostscriptum: { postscriptum: string } };
+export type UpdatePostscriptumMutation = { __typename?: 'Mutation', updatePostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
 
 export type GetHeaderInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -270,7 +280,7 @@ export type GetHeaderInfoQueryVariables = Exact<{
 }>;
 
 
-export type GetHeaderInfoQuery = { getHeaderInfo: { coupleNames: string, date: string, headerTitle: string, headerDescription: string } };
+export type GetHeaderInfoQuery = { __typename?: 'Query', getHeaderInfo: { __typename?: 'WeddingHeaderModel', coupleNames: string, date: string, headerTitle: string, headerDescription: string, photoUrl: string } };
 
 export type GetLocationInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -278,7 +288,7 @@ export type GetLocationInfoQueryVariables = Exact<{
 }>;
 
 
-export type GetLocationInfoQuery = { getLocationInfo: { name: string, address: string, mapLink: string, photo: string } };
+export type GetLocationInfoQuery = { __typename?: 'Query', getLocationInfo: { __typename?: 'LocationModel', name: string, address: string, mapLink: string, photo: string } };
 
 export type GetPaletteQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -286,7 +296,7 @@ export type GetPaletteQueryVariables = Exact<{
 }>;
 
 
-export type GetPaletteQuery = { getPalette: { palette: Array<string> } };
+export type GetPaletteQuery = { __typename?: 'Query', getPalette: { __typename?: 'WeddingPaletteModel', palette: Array<string> } };
 
 export type GetPostscriptumQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -294,7 +304,7 @@ export type GetPostscriptumQueryVariables = Exact<{
 }>;
 
 
-export type GetPostscriptumQuery = { getPostscriptum: { postscriptum: string } };
+export type GetPostscriptumQuery = { __typename?: 'Query', getPostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
 
 export type GetProgramQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -302,7 +312,7 @@ export type GetProgramQueryVariables = Exact<{
 }>;
 
 
-export type GetProgramQuery = { getProgram: Array<{ time: string, title: string, description: string }> };
+export type GetProgramQuery = { __typename?: 'Query', getProgram: Array<{ __typename?: 'ProgramItemModel', time: string, title: string, description: string }> };
 
 
 export const CreateUserDocument = gql`
@@ -593,6 +603,7 @@ export const GetHeaderInfoDocument = gql`
     date
     headerTitle
     headerDescription
+    photoUrl
   }
 }
     `;

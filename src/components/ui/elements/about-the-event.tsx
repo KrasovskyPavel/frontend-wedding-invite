@@ -35,6 +35,7 @@ export default function AboutTheEvent() {
     const [headerDescription, setHeaderDescription] = useState('');
     const [coupleNames, setCoupleNames] = useState('');
     const [date, setDate] = useState('');
+    const [photoUrl, setPhotoUrl] = useState('');
 
     const {data} = useGetHeaderInfoQuery({
         variables,
@@ -44,8 +45,13 @@ export default function AboutTheEvent() {
 
     useEffect(() => {
         if (data?.getHeaderInfo) {
-            const {coupleNames, date, headerTitle, headerDescription} =
-                data.getHeaderInfo;
+            const {
+                coupleNames,
+                date,
+                headerTitle,
+                headerDescription,
+                photoUrl,
+            } = data.getHeaderInfo;
 
             setInitialHeaderInfo({
                 coupleNames,
@@ -60,6 +66,7 @@ export default function AboutTheEvent() {
             storeDate(date);
             setHeaderTitle(headerTitle);
             setHeaderDescription(headerDescription);
+            setPhotoUrl(photoUrl);
         }
     }, [data]);
 
@@ -191,7 +198,7 @@ export default function AboutTheEvent() {
                     transition={{duration: 1}}>
                     <div className="aspect-square relative w-full h-full max-h-[670px] rounded-[16px] md:rounded-[22px] overflow-hidden">
                         <Image
-                            src={newlyweds}
+                            src={`${process.env.NEXT_PUBLIC_IMAGE_SERVER_URL}/${photoUrl}`}
                             fill
                             sizes="100%"
                             quality={100}
