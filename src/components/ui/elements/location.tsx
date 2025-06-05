@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import {Title} from '../common/title';
-import location from 'public/location.png';
 import {motion, useInView} from 'framer-motion';
 import {useEffect, useRef, useState} from 'react';
 import {authStore} from '@/store/auth/auth.store';
@@ -17,6 +16,7 @@ import {Textarea} from '../common/textarea';
 import {uploadWeddingPhoto} from '@/utils/uploadFile';
 import {toast} from 'sonner';
 import Loader from './loader';
+import {errorHandler} from '@/utils/error-handler';
 
 export default function Location() {
     const {isAuthenticated} = authStore();
@@ -92,32 +92,35 @@ export default function Location() {
     };
 
     const handleSave = async () => {
-        const {data} = await updateLocationInfo({
-            variables: {
-                input: {
-                    name,
-                    address,
-                    photo: photoUrl,
-                    mapLink: '',
+        try {
+            const {data} = await updateLocationInfo({
+                variables: {
+                    input: {
+                        name,
+                        address,
+                        photo: photoUrl,
+                        mapLink: '',
+                    },
                 },
-            },
-        });
-
-        if (data?.updateLocationInfo) {
-            const {name, address, photo} = data.updateLocationInfo;
-
-            setInitialLocationInfo({
-                name,
-                address,
-                photoUrl: photo,
             });
 
-            setName(name);
-            setAddress(address);
-            setPhotoUrl(photo);
-        }
+            if (data?.updateLocationInfo) {
+                const {name, address, photo} = data.updateLocationInfo;
 
-        setIsEditing(false);
+                setInitialLocationInfo({
+                    name,
+                    address,
+                    photoUrl: photo,
+                });
+
+                setName(name);
+                setAddress(address);
+                setPhotoUrl(photo);
+                setIsEditing(false);
+            }
+        } catch (error) {
+            toast.error(errorHandler(error));
+        }
     };
 
     const cancelEditing = () => {

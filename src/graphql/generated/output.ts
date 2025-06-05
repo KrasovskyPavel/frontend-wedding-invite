@@ -57,6 +57,7 @@ export type Mutation = {
   updatePalette: WeddingPaletteModel;
   updatePostscriptum: WeddingPostscriptumModel;
   updateProgram: Array<ProgramItemModel>;
+  updateSlug: WeddingSlugModel;
 };
 
 
@@ -101,6 +102,11 @@ export type MutationUpdateProgramArgs = {
   input: UpdateProgramInput;
 };
 
+
+export type MutationUpdateSlugArgs = {
+  input: UpdateSlugInput;
+};
+
 export type ProgramItemModel = {
   __typename?: 'ProgramItemModel';
   description: Scalars['String']['output'];
@@ -116,6 +122,7 @@ export type Query = {
   getPalette: WeddingPaletteModel;
   getPostscriptum: WeddingPostscriptumModel;
   getProgram: Array<ProgramItemModel>;
+  getSlug: WeddingSlugModel;
   logout: AuthModel;
   refresh: AuthModel;
 };
@@ -147,6 +154,11 @@ export type QueryGetPostscriptumArgs = {
 
 export type QueryGetProgramArgs = {
   publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGetSlugArgs = {
   userId?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -198,6 +210,10 @@ export type UpdateProgramItemInput = {
   title: Scalars['String']['input'];
 };
 
+export type UpdateSlugInput = {
+  publicSlug: Scalars['String']['input'];
+};
+
 export type WeddingHeaderModel = {
   __typename?: 'WeddingHeaderModel';
   coupleNames: Scalars['String']['output'];
@@ -215,6 +231,11 @@ export type WeddingPaletteModel = {
 export type WeddingPostscriptumModel = {
   __typename?: 'WeddingPostscriptumModel';
   postscriptum: Scalars['String']['output'];
+};
+
+export type WeddingSlugModel = {
+  __typename?: 'WeddingSlugModel';
+  publicSlug: Scalars['String']['output'];
 };
 
 export type CreateUserMutationVariables = Exact<{
@@ -275,6 +296,13 @@ export type UpdatePostscriptumMutationVariables = Exact<{
 
 export type UpdatePostscriptumMutation = { __typename?: 'Mutation', updatePostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
 
+export type UpdateSlugMutationVariables = Exact<{
+  input: UpdateSlugInput;
+}>;
+
+
+export type UpdateSlugMutation = { __typename?: 'Mutation', updateSlug: { __typename?: 'WeddingSlugModel', publicSlug: string } };
+
 export type GetGuestAnswersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -319,6 +347,13 @@ export type GetProgramQueryVariables = Exact<{
 
 
 export type GetProgramQuery = { __typename?: 'Query', getProgram: Array<{ __typename?: 'ProgramItemModel', time: string, title: string, description: string }> };
+
+export type GetSlugQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetSlugQuery = { __typename?: 'Query', getSlug: { __typename?: 'WeddingSlugModel', publicSlug: string } };
 
 export type RefreshQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -607,6 +642,39 @@ export function useUpdatePostscriptumMutation(baseOptions?: Apollo.MutationHookO
 export type UpdatePostscriptumMutationHookResult = ReturnType<typeof useUpdatePostscriptumMutation>;
 export type UpdatePostscriptumMutationResult = Apollo.MutationResult<UpdatePostscriptumMutation>;
 export type UpdatePostscriptumMutationOptions = Apollo.BaseMutationOptions<UpdatePostscriptumMutation, UpdatePostscriptumMutationVariables>;
+export const UpdateSlugDocument = gql`
+    mutation UpdateSlug($input: UpdateSlugInput!) {
+  updateSlug(input: $input) {
+    publicSlug
+  }
+}
+    `;
+export type UpdateSlugMutationFn = Apollo.MutationFunction<UpdateSlugMutation, UpdateSlugMutationVariables>;
+
+/**
+ * __useUpdateSlugMutation__
+ *
+ * To run a mutation, you first call `useUpdateSlugMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateSlugMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateSlugMutation, { data, loading, error }] = useUpdateSlugMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateSlugMutation(baseOptions?: Apollo.MutationHookOptions<UpdateSlugMutation, UpdateSlugMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateSlugMutation, UpdateSlugMutationVariables>(UpdateSlugDocument, options);
+      }
+export type UpdateSlugMutationHookResult = ReturnType<typeof useUpdateSlugMutation>;
+export type UpdateSlugMutationResult = Apollo.MutationResult<UpdateSlugMutation>;
+export type UpdateSlugMutationOptions = Apollo.BaseMutationOptions<UpdateSlugMutation, UpdateSlugMutationVariables>;
 export const GetGuestAnswersDocument = gql`
     query GetGuestAnswers {
   getGuestsAnswers {
@@ -865,6 +933,46 @@ export type GetProgramQueryHookResult = ReturnType<typeof useGetProgramQuery>;
 export type GetProgramLazyQueryHookResult = ReturnType<typeof useGetProgramLazyQuery>;
 export type GetProgramSuspenseQueryHookResult = ReturnType<typeof useGetProgramSuspenseQuery>;
 export type GetProgramQueryResult = Apollo.QueryResult<GetProgramQuery, GetProgramQueryVariables>;
+export const GetSlugDocument = gql`
+    query GetSlug($userId: String) {
+  getSlug(userId: $userId) {
+    publicSlug
+  }
+}
+    `;
+
+/**
+ * __useGetSlugQuery__
+ *
+ * To run a query within a React component, call `useGetSlugQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetSlugQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetSlugQuery({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *   },
+ * });
+ */
+export function useGetSlugQuery(baseOptions?: Apollo.QueryHookOptions<GetSlugQuery, GetSlugQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetSlugQuery, GetSlugQueryVariables>(GetSlugDocument, options);
+      }
+export function useGetSlugLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetSlugQuery, GetSlugQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetSlugQuery, GetSlugQueryVariables>(GetSlugDocument, options);
+        }
+export function useGetSlugSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetSlugQuery, GetSlugQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetSlugQuery, GetSlugQueryVariables>(GetSlugDocument, options);
+        }
+export type GetSlugQueryHookResult = ReturnType<typeof useGetSlugQuery>;
+export type GetSlugLazyQueryHookResult = ReturnType<typeof useGetSlugLazyQuery>;
+export type GetSlugSuspenseQueryHookResult = ReturnType<typeof useGetSlugSuspenseQuery>;
+export type GetSlugQueryResult = Apollo.QueryResult<GetSlugQuery, GetSlugQueryVariables>;
 export const RefreshDocument = gql`
     query Refresh {
   refresh {

@@ -12,6 +12,8 @@ import {Input} from '../common/input';
 import {Textarea} from '../common/textarea';
 import {authStore} from '@/store/auth/auth.store';
 import {formatTimeInput} from '@/utils/format-tipe-input';
+import {toast} from 'sonner';
+import {errorHandler} from '@/utils/error-handler';
 
 export default function Program() {
     const {isAuthenticated} = authStore();
@@ -52,23 +54,26 @@ export default function Program() {
     }, [data]);
 
     const handleSave = async () => {
-        const {data} = await updateProgram({
-            variables: {
-                input: {
-                    program: program.map(({__typename, ...item}) => ({
-                        ...item,
-                        description: String(item.description),
-                    })),
+        try {
+            const {data} = await updateProgram({
+                variables: {
+                    input: {
+                        program: program.map(({__typename, ...item}) => ({
+                            ...item,
+                            description: String(item.description),
+                        })),
+                    },
                 },
-            },
-        });
+            });
 
-        if (data?.updateProgram) {
-            setInitialProgram(data.updateProgram);
-            setProgram(data.updateProgram);
+            if (data?.updateProgram) {
+                setInitialProgram(data.updateProgram);
+                setProgram(data.updateProgram);
+                setIsEditing(false);
+            }
+        } catch (error) {
+            toast.error(errorHandler(error));
         }
-
-        setIsEditing(false);
     };
 
     const cancelEditing = () => {

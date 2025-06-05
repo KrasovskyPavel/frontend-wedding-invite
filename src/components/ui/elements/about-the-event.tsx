@@ -17,6 +17,7 @@ import {headerInfoStore} from '@/store/header-info/header-info.store';
 import {uploadWeddingPhoto} from '@/utils/uploadFile';
 import {toast} from 'sonner';
 import Loader from './loader';
+import {errorHandler} from '@/utils/error-handler';
 
 export default function AboutTheEvent() {
     const {isAuthenticated} = authStore();
@@ -78,37 +79,43 @@ export default function AboutTheEvent() {
     const [updateHeaderInfo] = useUpdateHeaderInfoMutation();
 
     const handleSave = async () => {
-        const {data} = await updateHeaderInfo({
-            variables: {
-                input: {
+        try {
+            const {data} = await updateHeaderInfo({
+                variables: {
+                    input: {
+                        coupleNames,
+                        date,
+                        headerTitle,
+                        headerDescription,
+                    },
+                },
+            });
+
+            if (data?.updateHeaderInfo) {
+                const {coupleNames, date, headerTitle, headerDescription} =
+                    data.updateHeaderInfo;
+
+                setInitialHeaderInfo({
                     coupleNames,
                     date,
                     headerTitle,
                     headerDescription,
-                },
-            },
-        });
+                });
 
-        if (data?.updateHeaderInfo) {
-            const {coupleNames, date, headerTitle, headerDescription} =
-                data.updateHeaderInfo;
+                setCoupleNames(coupleNames);
+                storeCoupleNames(coupleNames);
 
-            setInitialHeaderInfo({
-                coupleNames,
-                date,
-                headerTitle,
-                headerDescription,
-            });
+                setDate(date);
+                storeDate(date);
 
-            setCoupleNames(coupleNames);
-            storeCoupleNames(coupleNames);
-            setDate(date);
-            storeDate(date);
-            setHeaderTitle(headerTitle);
-            setHeaderDescription(headerDescription);
+                setHeaderTitle(headerTitle);
+                setHeaderDescription(headerDescription);
+
+                setIsEditing(false);
+            }
+        } catch (error) {
+            toast.error(errorHandler(error));
         }
-
-        setIsEditing(false);
     };
 
     const cancelEditing = () => {

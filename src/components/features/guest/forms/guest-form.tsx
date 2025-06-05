@@ -24,6 +24,7 @@ import {ToggleGroupSwipe} from '@/components/ui/common/toggle-group-swipe';
 import {Textarea} from '@/components/ui/common/textarea';
 import {useQueryVariables} from '@/hooks/useQueryVariables';
 import {CircleCheck} from 'lucide-react';
+import {motion, AnimatePresence} from 'framer-motion';
 
 export function GuestForm() {
     const {auth} = useAuth();
@@ -223,21 +224,31 @@ export function GuestForm() {
                 />
 
                 {/* Поле «Другое» */}
-                <FormField
-                    control={form.control}
-                    name="message"
-                    render={({field}) => (
-                        <FormItem>
-                            <FormControl>
-                                <Input
-                                    placeholder="Ваш предпочтительный вид алкоголя"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
+                <AnimatePresence>
+                    {form.watch('alcohol') === 'other' && (
+                        <motion.div
+                            initial={{opacity: 0, y: -10}}
+                            animate={{opacity: 1, y: 0}}
+                            exit={{opacity: 0, y: -10}}
+                            transition={{duration: 0.2}}>
+                            <FormField
+                                control={form.control}
+                                name="message"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormControl>
+                                            <Input
+                                                placeholder="Ваш предпочтительный вид алкоголя"
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </motion.div>
                     )}
-                />
+                </AnimatePresence>
 
                 {/* Дополнительные пожелания */}
                 <FormField

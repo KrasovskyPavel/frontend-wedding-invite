@@ -1,4 +1,5 @@
 import AboutTheEvent from '@/components/ui/elements/about-the-event';
+import CreateSlug from '@/components/ui/elements/create-slug';
 import DressCode from '@/components/ui/elements/dress-code';
 import GuestQuestionnaire from '@/components/ui/elements/guest-questionnaire';
 import Location from '@/components/ui/elements/location';
@@ -14,6 +15,7 @@ export default function Home() {
             <Program />
             <GuestQuestionnaire />
             <Postscriptum />
+            <CreateSlug />
             <span className="font-cormorant font-bold text-[24px] text-[#D7E0DE] m-5">
                 Создано с душой
             </span>

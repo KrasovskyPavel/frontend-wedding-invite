@@ -10,6 +10,8 @@ import {
 } from '@/graphql/generated/output';
 import {Button} from '../common/button';
 import {Textarea} from '../common/textarea';
+import {toast} from 'sonner';
+import {errorHandler} from '@/utils/error-handler';
 
 export default function Postscriptum() {
     const {isAuthenticated} = authStore();
@@ -42,23 +44,25 @@ export default function Postscriptum() {
     const [updatePostscriptum] = useUpdatePostscriptumMutation();
 
     const handleSave = async () => {
-        const {data} = await updatePostscriptum({
-            variables: {
-                input: {
-                    postscriptum,
+        try {
+            const {data} = await updatePostscriptum({
+                variables: {
+                    input: {
+                        postscriptum,
+                    },
                 },
-            },
-        });
+            });
 
-        if (data?.updatePostscriptum) {
-            const {postscriptum} = data.updatePostscriptum;
+            if (data?.updatePostscriptum) {
+                const {postscriptum} = data.updatePostscriptum;
 
-            setInitialPostscriptum(postscriptum);
-
-            setPostscriptum(postscriptum);
+                setInitialPostscriptum(postscriptum);
+                setPostscriptum(postscriptum);
+                setIsEditing(false);
+            }
+        } catch (error) {
+            toast.error(errorHandler(error));
         }
-
-        setIsEditing(false);
     };
 
     const cancelEditing = () => {

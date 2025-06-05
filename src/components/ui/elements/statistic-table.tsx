@@ -12,6 +12,7 @@ import {
 import {useQueryVariables} from '@/hooks/useQueryVariables';
 import {authStore} from '@/store/auth/auth.store';
 import {useEffect, useState} from 'react';
+import {StatisticsSummary} from './statistics-summary';
 
 interface GuestAnswer {
     name: string;
@@ -42,6 +43,7 @@ export default function StatisticTable() {
     const [guestsAnswers, setGuestsAnswers] = useState<GuestAnswer[]>([]);
     const [sortField, setSortField] = useState<SortField>('name');
     const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+    const [selectedRow, setSelectedRow] = useState<number | null>(null);
     const {shouldFetch} = useQueryVariables();
 
     const {data} = useGetGuestAnswersQuery({
@@ -92,6 +94,26 @@ export default function StatisticTable() {
         return 0;
     });
 
+    const calculateStatistics = () => {
+        const totalGuests = guestsAnswers.length;
+        const attendingGuests = guestsAnswers.filter(
+            (guest) => guest.attending
+        ).length;
+
+        const alcoholStats = guestsAnswers
+            .filter((guest) => guest.attending)
+            .reduce((acc, guest) => {
+                acc[guest.alcohol] = (acc[guest.alcohol] || 0) + 1;
+                return acc;
+            }, {} as Record<string, number>);
+
+        return {
+            totalGuests,
+            attendingGuests,
+            alcoholStats,
+        };
+    };
+
     if (!isAuthenticated) {
         return null;
     }
@@ -111,44 +133,65 @@ export default function StatisticTable() {
         );
     }
 
+    const statistics = calculateStatistics();
+
     return (
         <div className="bg-[#EFF4F2] rounded-[32px] overflow-x-hidden">
-            <div className="max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10">
+            <div
+                className="max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10"
+                id="table">
                 <h2 className="text-[24px] md:text-[32px] mt-14 font-bold mb-6">
                     Ответы гостей
                 </h2>
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-[50px]">№</TableHead>
+                            <TableHead className="w-[50px] font-bold">
+                                №
+                            </TableHead>
                             <TableHead
-                                className="cursor-pointer hover:bg-gray-100"
+                                className="cursor-pointer font-bold hover:bg-gray-100"
                                 onClick={() => handleSort('name')}>
                                 Имя{' '}
                             </TableHead>
                             <TableHead
-                                className="cursor-pointer hover:bg-gray-100"
+                                className="cursor-pointer font-bold hover:bg-gray-100"
                                 onClick={() => handleSort('phone')}>
                                 Телефон{' '}
                             </TableHead>
                             <TableHead
-                                className="cursor-pointer hover:bg-gray-100"
+                                className="cursor-pointer font-bold hover:bg-gray-100"
                                 onClick={() => handleSort('attending')}>
                                 Придет{' '}
                             </TableHead>
                             <TableHead
-                                className="cursor-pointer hover:bg-gray-100"
+                                className="cursor-pointer font-bold hover:bg-gray-100"
                                 onClick={() => handleSort('alcohol')}>
                                 Алкоголь{' '}
                             </TableHead>
-                            <TableHead>Сообщение</TableHead>
-                            <TableHead>Особые пожелания</TableHead>
+                            <TableHead className="font-bold">
+                                Сообщение
+                            </TableHead>
+                            <TableHead className="font-bold">
+                                Особые пожелания
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {sortedGuests.map(
                             (guest: GuestAnswer, index: number) => (
-                                <TableRow key={index}>
+                                <TableRow
+                                    key={index}
+                                    className={`cursor-pointer transition-colors ${
+                                        selectedRow === index
+                                            ? 'bg-[#4BBB9B]/20 hover:bg-blue-100'
+                                            : 'hover:bg-gray-50'
+                                    }`}
+                                    onClick={() =>
+                                        setSelectedRow(
+                                            selectedRow === index ? null : index
+                                        )
+                                    }>
                                     <TableCell>{index + 1}</TableCell>
                                     <TableCell>{guest.name}</TableCell>
                                     <TableCell>{guest.phone}</TableCell>
@@ -168,6 +211,12 @@ export default function StatisticTable() {
                         )}
                     </TableBody>
                 </Table>
+                <StatisticsSummary
+                    totalGuests={statistics.totalGuests}
+                    attendingGuests={statistics.attendingGuests}
+                    alcoholStats={statistics.alcoholStats}
+                    alcoholMapping={alcoholMapping}
+                />
             </div>
         </div>
     );

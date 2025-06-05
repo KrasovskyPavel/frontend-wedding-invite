@@ -11,6 +11,8 @@ import {
     useUpdatePaletteMutation,
 } from '@/graphql/generated/output';
 import {Button} from '../common/button';
+import {toast} from 'sonner';
+import {errorHandler} from '@/utils/error-handler';
 
 export default function DressCode() {
     const {isAuthenticated} = authStore();
@@ -42,23 +44,25 @@ export default function DressCode() {
     const [updatePalette] = useUpdatePaletteMutation();
 
     const handleSave = async () => {
-        const {data} = await updatePalette({
-            variables: {
-                input: {
-                    palette: colors,
+        try {
+            const {data} = await updatePalette({
+                variables: {
+                    input: {
+                        palette: colors,
+                    },
                 },
-            },
-        });
+            });
 
-        if (data?.updatePalette) {
-            const {palette} = data.updatePalette;
+            if (data?.updatePalette) {
+                const {palette} = data.updatePalette;
 
-            setInitialColors(palette);
-
-            setColors(palette);
+                setInitialColors(palette);
+                setColors(palette);
+                setIsEditing(false);
+            }
+        } catch (error) {
+            toast.error(errorHandler(error));
         }
-
-        setIsEditing(false);
     };
 
     const updateCellColor = (index: number, newColor: string) => {
