@@ -28,10 +28,10 @@ export type GuestsAnswerModel = {
   __typename?: 'GuestsAnswerModel';
   alcohol: Scalars['String']['output'];
   attending: Scalars['Boolean']['output'];
-  message: Scalars['String']['output'];
+  message?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   phone: Scalars['String']['output'];
-  specialRequirements: Scalars['String']['output'];
+  specialRequirements?: Maybe<Scalars['String']['output']>;
 };
 
 export type LocationModel = {
@@ -110,6 +110,7 @@ export type ProgramItemModel = {
 
 export type Query = {
   __typename?: 'Query';
+  getGuestsAnswers: Array<GuestsAnswerModel>;
   getHeaderInfo: WeddingHeaderModel;
   getLocationInfo: LocationModel;
   getPalette: WeddingPaletteModel;
@@ -237,7 +238,7 @@ export type UpdateGuestAnswersMutationVariables = Exact<{
 }>;
 
 
-export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message: string, specialRequirements: string } };
+export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null } };
 
 export type UpdateProgramMutationVariables = Exact<{
   input: UpdateProgramInput;
@@ -273,6 +274,11 @@ export type UpdatePostscriptumMutationVariables = Exact<{
 
 
 export type UpdatePostscriptumMutation = { __typename?: 'Mutation', updatePostscriptum: { __typename?: 'WeddingPostscriptumModel', postscriptum: string } };
+
+export type GetGuestAnswersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetGuestAnswersQuery = { __typename?: 'Query', getGuestsAnswers: Array<{ __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null }> };
 
 export type GetHeaderInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -601,6 +607,50 @@ export function useUpdatePostscriptumMutation(baseOptions?: Apollo.MutationHookO
 export type UpdatePostscriptumMutationHookResult = ReturnType<typeof useUpdatePostscriptumMutation>;
 export type UpdatePostscriptumMutationResult = Apollo.MutationResult<UpdatePostscriptumMutation>;
 export type UpdatePostscriptumMutationOptions = Apollo.BaseMutationOptions<UpdatePostscriptumMutation, UpdatePostscriptumMutationVariables>;
+export const GetGuestAnswersDocument = gql`
+    query GetGuestAnswers {
+  getGuestsAnswers {
+    name
+    phone
+    attending
+    alcohol
+    message
+    specialRequirements
+  }
+}
+    `;
+
+/**
+ * __useGetGuestAnswersQuery__
+ *
+ * To run a query within a React component, call `useGetGuestAnswersQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetGuestAnswersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetGuestAnswersQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetGuestAnswersQuery(baseOptions?: Apollo.QueryHookOptions<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>(GetGuestAnswersDocument, options);
+      }
+export function useGetGuestAnswersLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>(GetGuestAnswersDocument, options);
+        }
+export function useGetGuestAnswersSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>(GetGuestAnswersDocument, options);
+        }
+export type GetGuestAnswersQueryHookResult = ReturnType<typeof useGetGuestAnswersQuery>;
+export type GetGuestAnswersLazyQueryHookResult = ReturnType<typeof useGetGuestAnswersLazyQuery>;
+export type GetGuestAnswersSuspenseQueryHookResult = ReturnType<typeof useGetGuestAnswersSuspenseQuery>;
+export type GetGuestAnswersQueryResult = Apollo.QueryResult<GetGuestAnswersQuery, GetGuestAnswersQueryVariables>;
 export const GetHeaderInfoDocument = gql`
     query GetHeaderInfo($userId: String, $publicSlug: String) {
   getHeaderInfo(userId: $userId, publicSlug: $publicSlug) {

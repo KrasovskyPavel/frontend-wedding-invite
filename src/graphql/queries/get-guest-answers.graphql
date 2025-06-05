@@ -1,0 +1,10 @@
+query GetGuestAnswers {
+    getGuestsAnswers {
+        name
+        phone
+        attending
+        alcohol
+        message
+        specialRequirements
+    }
+}
