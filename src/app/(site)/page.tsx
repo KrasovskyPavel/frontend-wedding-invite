@@ -1,3 +1,5 @@
+'use client';
+
 import AboutTheEvent from '@/components/ui/elements/about-the-event';
 import CreateSlug from '@/components/ui/elements/create-slug';
 import DressCode from '@/components/ui/elements/dress-code';
@@ -5,8 +7,22 @@ import GuestQuestionnaire from '@/components/ui/elements/guest-questionnaire';
 import Location from '@/components/ui/elements/location';
 import Postscriptum from '@/components/ui/elements/postscriptum';
 import Program from '@/components/ui/elements/program';
+import {authStore} from '@/store/auth/auth.store';
+import {useRouter} from 'next/navigation';
+import {useEffect} from 'react';
 
 export default function Home() {
+    const router = useRouter();
+    const {isAuthenticated} = authStore();
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            router.replace('/account/create');
+        }
+    }, [isAuthenticated, router]);
+
+    if (!isAuthenticated) return null;
+
     return (
         <div className="flex flex-col gap-1 md:gap-1.5">
             <AboutTheEvent />

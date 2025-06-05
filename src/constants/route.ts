@@ -12,4 +12,5 @@ export const routes: IRoute[] = [
     {path: '#form', label: 'Анкета гостя'},
     {path: '#postscriptum', label: 'Постскриптум'},
     {path: '/statistic', label: 'Статистика', private: true},
+    {path: '/account/login', label: 'Выход', private: true},
 ];

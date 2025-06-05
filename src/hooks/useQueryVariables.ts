@@ -1,10 +1,16 @@
+'use client';
+
+import {useParams} from 'next/navigation';
 import {authStore} from '@/store/auth/auth.store';
 
 export function useQueryVariables() {
     const {isAuthenticated, userId} = authStore();
-    const publicSlug = undefined;
+    const params = useParams();
 
-    const variables = userId ? {userId} : {publicSlug: 'ilija-and-alisa'};
+    const publicSlug =
+        typeof params?.slug === 'string' ? params.slug : undefined;
+
+    const variables = userId ? {userId} : {publicSlug};
     const shouldFetch = isAuthenticated || !!publicSlug;
 
     return {variables, shouldFetch};

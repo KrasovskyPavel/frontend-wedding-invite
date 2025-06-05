@@ -14,7 +14,6 @@ import {
 import {Input} from '@/components/ui/common/input';
 import {Button} from '@/components/ui/common/button';
 import {toast} from 'sonner';
-import {useAuth} from '@/hooks/useAuth';
 import {
     guestFormSchema,
     type TypeGuestFormSchema,
@@ -27,7 +26,6 @@ import {CircleCheck} from 'lucide-react';
 import {motion, AnimatePresence} from 'framer-motion';
 
 export function GuestForm() {
-    const {auth} = useAuth();
     const {variables} = useQueryVariables();
 
     const form = useForm<TypeGuestFormSchema>({
@@ -45,7 +43,6 @@ export function GuestForm() {
     const [updateGuestAnswers, {loading: isLoadingLogin}] =
         useUpdateGuestAnswersMutation({
             onCompleted() {
-                auth();
                 toast.success(
                     'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких 🥰',
                     {
