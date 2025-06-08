@@ -30,7 +30,6 @@ export async function uploadWeddingPhoto(
     const upload = async (token: string) => {
         return axiosInstance.post(`/file?type=${type}`, formData, {
             headers: {
-                'Content-Type': 'multipart/form-data',
                 Authorization: `Bearer ${token}`,
             },
             withCredentials: true,
