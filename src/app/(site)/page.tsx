@@ -9,17 +9,22 @@ import Postscriptum from '@/components/ui/elements/postscriptum';
 import Program from '@/components/ui/elements/program';
 import {authStore} from '@/store/auth/auth.store';
 import {useRouter} from 'next/navigation';
-import {useEffect} from 'react';
+import {useEffect, useState} from 'react';
 
 export default function Home() {
     const router = useRouter();
     const {isAuthenticated} = authStore();
+    const [isReady, setIsReady] = useState(false);
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        setIsReady(true);
+    }, [isAuthenticated]);
+
+    useEffect(() => {
+        if (isReady && !isAuthenticated) {
             router.replace('/account/login');
         }
-    }, [isAuthenticated]);
+    }, [isReady, isAuthenticated]);
 
     if (!isAuthenticated) return null;
 
