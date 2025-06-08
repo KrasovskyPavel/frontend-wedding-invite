@@ -21,7 +21,7 @@ export const Title: React.FC<Props> = ({text, size = 'sm', className}) => {
         sm: 'text-[16px]',
         md: 'text-[24px]',
         lg: 'text-[32px]',
-        xl: 'text-[32px] lg:text-[60px]',
+        xl: 'text-[32px]/[15px] mb-5 lg:text-[60px]/[50px]',
     } as const;
 
     return React.createElement(

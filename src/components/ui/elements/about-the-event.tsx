@@ -155,7 +155,7 @@ export default function AboutTheEvent() {
                     initial={{opacity: 0, x: -50}}
                     animate={{opacity: 1, x: 0}}
                     transition={{duration: 1, delay: 2}}>
-                    <Title text="Дорогие" size="xl" />
+                    <Title text="Дорогие" size="xl" className="mb-0" />
                     <Title text="родные и близкие!" size="xl" />
 
                     {isEditing ? (

@@ -17,9 +17,9 @@ export default function Home() {
 
     useEffect(() => {
         if (!isAuthenticated) {
-            router.replace('/account/create');
+            router.replace('/account/login');
         }
-    }, [isAuthenticated, router]);
+    }, [isAuthenticated]);
 
     if (!isAuthenticated) return null;
 

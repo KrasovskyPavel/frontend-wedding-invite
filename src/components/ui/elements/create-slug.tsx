@@ -144,7 +144,7 @@ export default function CreateSlug() {
                                         <Button
                                             variant="outline"
                                             className="w-max">
-                                            Получить ссылку для гостей
+                                            Cсылка для гостей
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="bg-[#EFF4F2] sm:max-w-[425px]">
