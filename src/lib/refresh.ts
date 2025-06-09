@@ -37,7 +37,15 @@ export const errorLink = onError(({graphQLErrors, operation, forward}) => {
                     })
                     .then(({data}) => {
                         const newToken = data.refresh.accessToken;
-                        authStore.getState().setAccessToken(newToken); // твоя функция в Zustand
+                        authStore.getState().setAccessToken(newToken);
+
+                        operation.setContext(({headers = {}}) => ({
+                            headers: {
+                                ...headers,
+                                Authorization: `Bearer ${newToken}`,
+                            },
+                        }));
+
                         resolvePendingRequests();
                         return newToken;
                     })
