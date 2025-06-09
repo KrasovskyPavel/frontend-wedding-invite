@@ -1,7 +1,6 @@
 'use client';
 
 import {useForm} from 'react-hook-form';
-import {useUpdateGuestAnswersMutation} from '@/graphql/generated/output';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {
     Form,
@@ -24,6 +23,7 @@ import {Textarea} from '@/components/ui/common/textarea';
 import {useQueryVariables} from '@/hooks/useQueryVariables';
 import {CircleCheck} from 'lucide-react';
 import {motion, AnimatePresence} from 'framer-motion';
+import {useCreateGuestAnswersMutation} from '@/graphql/generated/output';
 
 export function GuestForm() {
     const {variables} = useQueryVariables();
@@ -40,8 +40,8 @@ export function GuestForm() {
         },
     });
 
-    const [updateGuestAnswers, {loading: isLoadingLogin}] =
-        useUpdateGuestAnswersMutation({
+    const [createGuestAnswers, {loading: isLoadingLogin}] =
+        useCreateGuestAnswersMutation({
             onCompleted() {
                 toast.success(
                     'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких 🥰',
@@ -67,7 +67,7 @@ export function GuestForm() {
     const {isValid} = form.formState;
 
     function onSubmit(data: TypeGuestFormSchema) {
-        updateGuestAnswers({
+        createGuestAnswers({
             variables: {
                 input: data,
                 userId: variables.userId,

@@ -24,10 +24,20 @@ export type AuthModel = {
   userId: Scalars['String']['output'];
 };
 
+export type CreateGuestsAnswerInput = {
+  alcohol: Scalars['String']['input'];
+  attending: Scalars['Boolean']['input'];
+  message?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  phone: Scalars['String']['input'];
+  specialRequirements?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type GuestsAnswerModel = {
   __typename?: 'GuestsAnswerModel';
   alcohol: Scalars['String']['output'];
   attending: Scalars['Boolean']['output'];
+  id: Scalars['String']['output'];
   message?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   phone: Scalars['String']['output'];
@@ -49,6 +59,7 @@ export type LoginInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  createGuestAnswers: GuestsAnswerModel;
   login: AuthModel;
   register: AuthModel;
   updateGuestAnswers: GuestsAnswerModel;
@@ -58,6 +69,13 @@ export type Mutation = {
   updatePostscriptum: WeddingPostscriptumModel;
   updateProgram: Array<ProgramItemModel>;
   updateSlug: WeddingSlugModel;
+};
+
+
+export type MutationCreateGuestAnswersArgs = {
+  input: CreateGuestsAnswerInput;
+  publicSlug?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -73,8 +91,6 @@ export type MutationRegisterArgs = {
 
 export type MutationUpdateGuestAnswersArgs = {
   input: UpdateGuestsAnswerInput;
-  publicSlug?: InputMaybe<Scalars['String']['input']>;
-  userId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -171,6 +187,7 @@ export type RegisterInput = {
 export type UpdateGuestsAnswerInput = {
   alcohol: Scalars['String']['input'];
   attending: Scalars['Boolean']['input'];
+  id: Scalars['String']['input'];
   message?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   phone: Scalars['String']['input'];
@@ -252,14 +269,21 @@ export type LoginUserMutationVariables = Exact<{
 
 export type LoginUserMutation = { __typename?: 'Mutation', login: { __typename?: 'AuthModel', accessToken: string, userId: string } };
 
-export type UpdateGuestAnswersMutationVariables = Exact<{
-  input: UpdateGuestsAnswerInput;
+export type CreateGuestAnswersMutationVariables = Exact<{
+  input: CreateGuestsAnswerInput;
   userId?: InputMaybe<Scalars['String']['input']>;
   publicSlug?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null } };
+export type CreateGuestAnswersMutation = { __typename?: 'Mutation', createGuestAnswers: { __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null } };
+
+export type UpdateGuestAnswersMutationVariables = Exact<{
+  input: UpdateGuestsAnswerInput;
+}>;
+
+
+export type UpdateGuestAnswersMutation = { __typename?: 'Mutation', updateGuestAnswers: { __typename?: 'GuestsAnswerModel', id: string, name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null } };
 
 export type UpdateProgramMutationVariables = Exact<{
   input: UpdateProgramInput;
@@ -306,7 +330,7 @@ export type UpdateSlugMutation = { __typename?: 'Mutation', updateSlug: { __type
 export type GetGuestAnswersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetGuestAnswersQuery = { __typename?: 'Query', getGuestsAnswers: Array<{ __typename?: 'GuestsAnswerModel', name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null }> };
+export type GetGuestAnswersQuery = { __typename?: 'Query', getGuestsAnswers: Array<{ __typename?: 'GuestsAnswerModel', id: string, name: string, phone: string, attending: boolean, alcohol: string, message?: string | null, specialRequirements?: string | null }> };
 
 export type GetHeaderInfoQueryVariables = Exact<{
   userId?: InputMaybe<Scalars['String']['input']>;
@@ -429,9 +453,50 @@ export function useLoginUserMutation(baseOptions?: Apollo.MutationHookOptions<Lo
 export type LoginUserMutationHookResult = ReturnType<typeof useLoginUserMutation>;
 export type LoginUserMutationResult = Apollo.MutationResult<LoginUserMutation>;
 export type LoginUserMutationOptions = Apollo.BaseMutationOptions<LoginUserMutation, LoginUserMutationVariables>;
+export const CreateGuestAnswersDocument = gql`
+    mutation createGuestAnswers($input: CreateGuestsAnswerInput!, $userId: String, $publicSlug: String) {
+  createGuestAnswers(input: $input, userId: $userId, publicSlug: $publicSlug) {
+    name
+    phone
+    attending
+    alcohol
+    message
+    specialRequirements
+  }
+}
+    `;
+export type CreateGuestAnswersMutationFn = Apollo.MutationFunction<CreateGuestAnswersMutation, CreateGuestAnswersMutationVariables>;
+
+/**
+ * __useCreateGuestAnswersMutation__
+ *
+ * To run a mutation, you first call `useCreateGuestAnswersMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateGuestAnswersMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createGuestAnswersMutation, { data, loading, error }] = useCreateGuestAnswersMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *      userId: // value for 'userId'
+ *      publicSlug: // value for 'publicSlug'
+ *   },
+ * });
+ */
+export function useCreateGuestAnswersMutation(baseOptions?: Apollo.MutationHookOptions<CreateGuestAnswersMutation, CreateGuestAnswersMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateGuestAnswersMutation, CreateGuestAnswersMutationVariables>(CreateGuestAnswersDocument, options);
+      }
+export type CreateGuestAnswersMutationHookResult = ReturnType<typeof useCreateGuestAnswersMutation>;
+export type CreateGuestAnswersMutationResult = Apollo.MutationResult<CreateGuestAnswersMutation>;
+export type CreateGuestAnswersMutationOptions = Apollo.BaseMutationOptions<CreateGuestAnswersMutation, CreateGuestAnswersMutationVariables>;
 export const UpdateGuestAnswersDocument = gql`
-    mutation updateGuestAnswers($input: UpdateGuestsAnswerInput!, $userId: String, $publicSlug: String) {
-  updateGuestAnswers(input: $input, userId: $userId, publicSlug: $publicSlug) {
+    mutation updateGuestAnswers($input: UpdateGuestsAnswerInput!) {
+  updateGuestAnswers(input: $input) {
+    id
     name
     phone
     attending
@@ -457,8 +522,6 @@ export type UpdateGuestAnswersMutationFn = Apollo.MutationFunction<UpdateGuestAn
  * const [updateGuestAnswersMutation, { data, loading, error }] = useUpdateGuestAnswersMutation({
  *   variables: {
  *      input: // value for 'input'
- *      userId: // value for 'userId'
- *      publicSlug: // value for 'publicSlug'
  *   },
  * });
  */
@@ -678,6 +741,7 @@ export type UpdateSlugMutationOptions = Apollo.BaseMutationOptions<UpdateSlugMut
 export const GetGuestAnswersDocument = gql`
     query GetGuestAnswers {
   getGuestsAnswers {
+    id
     name
     phone
     attending

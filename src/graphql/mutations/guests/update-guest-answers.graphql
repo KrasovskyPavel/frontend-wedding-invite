@@ -1,13 +1,6 @@
-mutation updateGuestAnswers(
-    $input: UpdateGuestsAnswerInput!
-    $userId: String
-    $publicSlug: String
-) {
-    updateGuestAnswers(
-        input: $input
-        userId: $userId
-        publicSlug: $publicSlug
-    ) {
+mutation updateGuestAnswers($input: UpdateGuestsAnswerInput!) {
+    updateGuestAnswers(input: $input) {
+        id
         name
         phone
         attending

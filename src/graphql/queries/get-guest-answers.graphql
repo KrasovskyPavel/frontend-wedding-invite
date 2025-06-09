@@ -1,5 +1,6 @@
 query GetGuestAnswers {
     getGuestsAnswers {
+        id
         name
         phone
         attending

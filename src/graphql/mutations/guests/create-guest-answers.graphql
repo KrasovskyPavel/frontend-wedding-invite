@@ -1,0 +1,18 @@
+mutation createGuestAnswers(
+    $input: CreateGuestsAnswerInput!
+    $userId: String
+    $publicSlug: String
+) {
+    createGuestAnswers(
+        input: $input
+        userId: $userId
+        publicSlug: $publicSlug
+    ) {
+        name
+        phone
+        attending
+        alcohol
+        message
+        specialRequirements
+    }
+}

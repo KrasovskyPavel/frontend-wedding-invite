@@ -1,6 +1,9 @@
 'use client';
 
-import {useGetGuestAnswersQuery} from '@/graphql/generated/output';
+import {
+    useGetGuestAnswersQuery,
+    useUpdateGuestAnswersMutation,
+} from '@/graphql/generated/output';
 import {
     Table,
     TableBody,
@@ -13,8 +16,20 @@ import {useQueryVariables} from '@/hooks/useQueryVariables';
 import {authStore} from '@/store/auth/auth.store';
 import {useEffect, useState} from 'react';
 import {StatisticsSummary} from './statistics-summary';
+import {Input} from '../common/input';
+import {Button} from '../common/button';
+import {toast} from 'sonner';
+import {Textarea} from '../common/textarea';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '../common/select';
 
 interface GuestAnswer {
+    id: string;
     name: string;
     phone: string;
     attending: boolean;
@@ -44,16 +59,31 @@ export default function StatisticTable() {
     const [sortField, setSortField] = useState<SortField>('name');
     const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
     const [selectedRow, setSelectedRow] = useState<number | null>(null);
+    const [editingRow, setEditingRow] = useState<number | null>(null);
+    const [editedGuest, setEditedGuest] = useState<GuestAnswer | null>(null);
     const {shouldFetch} = useQueryVariables();
 
-    const {data} = useGetGuestAnswersQuery({
+    const {data, refetch} = useGetGuestAnswersQuery({
         variables: {},
         fetchPolicy: 'network-only',
         skip: !shouldFetch || !isAuthenticated,
     });
 
+    const [updateGuestAnswers] = useUpdateGuestAnswersMutation({
+        onCompleted: () => {
+            toast.success('Данные гостя обновлены');
+            setEditingRow(null);
+            setEditedGuest(null);
+            refetch();
+        },
+        onError: (error) => {
+            toast.error(error.message);
+        },
+    });
+
     useEffect(() => {
         if (data?.getGuestsAnswers) {
+            console.log('Полученные данные:', data.getGuestsAnswers);
             setGuestsAnswers(data.getGuestsAnswers);
         }
     }, [data]);
@@ -65,6 +95,44 @@ export default function StatisticTable() {
             setSortField(field);
             setSortOrder('asc');
         }
+    };
+
+    const handleEdit = (index: number) => {
+        const guest = sortedGuests[index];
+        console.log('Редактируемый гость:', guest);
+        setEditingRow(index);
+        setEditedGuest(guest);
+    };
+
+    const handleSave = async () => {
+        if (!editedGuest) {
+            toast.error(
+                'Не удалось сохранить изменения: отсутствуют данные гостя'
+            );
+            return;
+        }
+
+        console.log('Сохраняемые данные:', editedGuest);
+
+        await updateGuestAnswers({
+            variables: {
+                input: {
+                    id: editedGuest.id,
+                    name: editedGuest.name,
+                    phone: editedGuest.phone,
+                    attending: editedGuest.attending,
+                    alcohol: editedGuest.alcohol,
+                    message: editedGuest.message || undefined,
+                    specialRequirements:
+                        editedGuest.specialRequirements || undefined,
+                },
+            },
+        });
+    };
+
+    const handleCancel = () => {
+        setEditingRow(null);
+        setEditedGuest(null);
     };
 
     const sortedGuests = [...guestsAnswers].sort((a, b) => {
@@ -175,6 +243,9 @@ export default function StatisticTable() {
                             <TableHead className="font-bold">
                                 Особые пожелания
                             </TableHead>
+                            <TableHead className="font-bold">
+                                Действия
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -182,30 +253,197 @@ export default function StatisticTable() {
                             (guest: GuestAnswer, index: number) => (
                                 <TableRow
                                     key={index}
-                                    className={`cursor-pointer transition-colors ${
+                                    className={`transition-colors ${
                                         selectedRow === index
                                             ? 'bg-[#4BBB9B]/20 hover:bg-blue-100'
                                             : 'hover:bg-gray-50'
-                                    }`}
-                                    onClick={() =>
-                                        setSelectedRow(
-                                            selectedRow === index ? null : index
-                                        )
-                                    }>
+                                    }`}>
                                     <TableCell>{index + 1}</TableCell>
-                                    <TableCell>{guest.name}</TableCell>
-                                    <TableCell>{guest.phone}</TableCell>
-                                    <TableCell>
-                                        {guest.attending ? 'Да' : 'Нет'}
-                                    </TableCell>
-                                    <TableCell>
-                                        {alcoholMapping[guest.alcohol] ||
-                                            guest.alcohol}
-                                    </TableCell>
-                                    <TableCell>{guest.message}</TableCell>
-                                    <TableCell>
-                                        {guest.specialRequirements}
-                                    </TableCell>
+                                    {editingRow === index ? (
+                                        <>
+                                            <TableCell>
+                                                <Input
+                                                    value={
+                                                        editedGuest?.name || ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        setEditedGuest(
+                                                            (prev) =>
+                                                                prev && {
+                                                                    ...prev,
+                                                                    name: e
+                                                                        .target
+                                                                        .value,
+                                                                }
+                                                        )
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <Input
+                                                    value={
+                                                        editedGuest?.phone || ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        setEditedGuest(
+                                                            (prev) =>
+                                                                prev && {
+                                                                    ...prev,
+                                                                    phone: e
+                                                                        .target
+                                                                        .value,
+                                                                }
+                                                        )
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <Select
+                                                    value={
+                                                        editedGuest?.attending
+                                                            ? 'true'
+                                                            : 'false'
+                                                    }
+                                                    onValueChange={(value) =>
+                                                        setEditedGuest(
+                                                            (prev) =>
+                                                                prev && {
+                                                                    ...prev,
+                                                                    attending:
+                                                                        value ===
+                                                                        'true',
+                                                                }
+                                                        )
+                                                    }>
+                                                    <SelectTrigger className="w-[180px]">
+                                                        <SelectValue placeholder="Выберите" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="true">
+                                                            Да
+                                                        </SelectItem>
+                                                        <SelectItem value="false">
+                                                            Нет
+                                                        </SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Select
+                                                    value={
+                                                        editedGuest?.alcohol ||
+                                                        ''
+                                                    }
+                                                    onValueChange={(value) =>
+                                                        setEditedGuest(
+                                                            (prev) =>
+                                                                prev && {
+                                                                    ...prev,
+                                                                    alcohol:
+                                                                        value,
+                                                                }
+                                                        )
+                                                    }>
+                                                    <SelectTrigger className="w-[180px]">
+                                                        <SelectValue placeholder="Выберите" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {Object.entries(
+                                                            alcoholMapping
+                                                        ).map(
+                                                            ([key, label]) => (
+                                                                <SelectItem
+                                                                    key={key}
+                                                                    value={key}>
+                                                                    {label}
+                                                                </SelectItem>
+                                                            )
+                                                        )}
+                                                    </SelectContent>
+                                                </Select>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Textarea
+                                                    value={
+                                                        editedGuest?.message ||
+                                                        ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        setEditedGuest(
+                                                            (prev) =>
+                                                                prev && {
+                                                                    ...prev,
+                                                                    message:
+                                                                        e.target
+                                                                            .value,
+                                                                }
+                                                        )
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <Textarea
+                                                    value={
+                                                        editedGuest?.specialRequirements ||
+                                                        ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        setEditedGuest(
+                                                            (prev) =>
+                                                                prev && {
+                                                                    ...prev,
+                                                                    specialRequirements:
+                                                                        e.target
+                                                                            .value,
+                                                                }
+                                                        )
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex gap-2">
+                                                    <Button
+                                                        onClick={handleSave}
+                                                        className="bg-[#4BBB9B]">
+                                                        Сохранить
+                                                    </Button>
+                                                    <Button
+                                                        onClick={handleCancel}
+                                                        variant="secondary">
+                                                        Отмена
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <TableCell>{guest.name}</TableCell>
+                                            <TableCell>{guest.phone}</TableCell>
+                                            <TableCell>
+                                                {guest.attending ? 'Да' : 'Нет'}
+                                            </TableCell>
+                                            <TableCell>
+                                                {alcoholMapping[
+                                                    guest.alcohol
+                                                ] || guest.alcohol}
+                                            </TableCell>
+                                            <TableCell>
+                                                {guest.message}
+                                            </TableCell>
+                                            <TableCell>
+                                                {guest.specialRequirements}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Button
+                                                    onClick={() =>
+                                                        handleEdit(index)
+                                                    }
+                                                    className="bg-[#4BBB9B]">
+                                                    Редактировать
+                                                </Button>
+                                            </TableCell>
+                                        </>
+                                    )}
                                 </TableRow>
                             )
                         )}
