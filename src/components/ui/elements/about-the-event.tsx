@@ -154,7 +154,7 @@ export default function AboutTheEvent() {
                     className="flex-1 flex flex-col justify-center space-y-2"
                     initial={{opacity: 0, x: -50}}
                     animate={{opacity: 1, x: 0}}
-                    transition={{duration: 1, delay: 2}}>
+                    transition={{duration: 0.8, delay: 2}}>
                     <Title text="Дорогие" size="xl" className="mb-0" />
                     <Title text="родные и близкие!" size="xl" />
 
@@ -226,7 +226,7 @@ export default function AboutTheEvent() {
                     className="relative flex-1"
                     initial={{opacity: 0, x: 50}}
                     animate={{opacity: 1, x: 0}}
-                    transition={{duration: 1, delay: 2}}>
+                    transition={{duration: 0.8, delay: 2}}>
                     <div
                         className="aspect-square relative w-full h-full max-h-[670px] rounded-[16px] md:rounded-[22px] overflow-hidden"
                         onMouseEnter={() => setIsHovered(true)}

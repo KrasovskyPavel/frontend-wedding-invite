@@ -14,6 +14,18 @@ export default function SitePreloader({children}: {children: React.ReactNode}) {
         return () => clearTimeout(timeout);
     }, []);
 
+    useEffect(() => {
+        if (!showContent) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, [showContent]);
+
     return (
         <>
             {!showContent && (

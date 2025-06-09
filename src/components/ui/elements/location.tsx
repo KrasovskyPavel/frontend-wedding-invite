@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import {Title} from '../common/title';
-import {motion, useInView} from 'framer-motion';
+import {motion} from 'framer-motion';
 import {useEffect, useRef, useState} from 'react';
 import {authStore} from '@/store/auth/auth.store';
 import {useQueryVariables} from '@/hooks/useQueryVariables';
@@ -21,7 +21,6 @@ import {errorHandler} from '@/utils/error-handler';
 export default function Location() {
     const {isAuthenticated} = authStore();
     const ref = useRef(null);
-    const isInView = useInView(ref, {once: true, amount: 0.3});
 
     const [isEditing, setIsEditing] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
@@ -144,9 +143,7 @@ export default function Location() {
                     <motion.div
                         className="flex-1 aspect-square relative w-full h-full max-h-[362px] rounded-[16px] md:rounded-[22px] overflow-hidden"
                         initial={{opacity: 0, x: -50}}
-                        animate={
-                            isInView ? {opacity: 1, x: 0} : {opacity: 0, x: -50}
-                        }
+                        animate={{opacity: 1, x: 0}}
                         transition={{duration: 0.8, delay: 2}}
                         onMouseEnter={() => setIsHovered(true)}
                         onMouseLeave={() => setIsHovered(false)}>
@@ -182,9 +179,7 @@ export default function Location() {
                     <motion.div
                         className="flex-1 flex flex-col"
                         initial={{opacity: 0, x: 50}}
-                        animate={
-                            isInView ? {opacity: 1, x: 0} : {opacity: 0, x: 50}
-                        }
+                        animate={{opacity: 1, x: 0}}
                         transition={{duration: 0.8, delay: 2}}>
                         {isEditing ? (
                             <>
