@@ -17,6 +17,8 @@ import {uploadWeddingPhoto} from '@/utils/uploadFile';
 import {toast} from 'sonner';
 import Loader from './loader';
 import {errorHandler} from '@/utils/error-handler';
+import {extractCoords} from '@/lib/extractCoords';
+import {MapPin} from 'lucide-react';
 
 export default function Location() {
     const {isAuthenticated} = authStore();
@@ -30,11 +32,13 @@ export default function Location() {
     const [name, setName] = useState('');
     const [address, setAddress] = useState('');
     const [photoUrl, setPhotoUrl] = useState('');
+    const [mapLink, setMapLink] = useState('');
 
     const [initialLocationInfo, setInitialLocationInfo] = useState<{
         name: string;
         address: string;
         photoUrl: string;
+        mapLink: string;
     } | null>(null);
 
     const {data} = useGetLocationInfoQuery({
@@ -45,17 +49,19 @@ export default function Location() {
 
     useEffect(() => {
         if (data?.getLocationInfo) {
-            const {name, address, photo} = data.getLocationInfo;
+            const {name, address, photo, mapLink} = data.getLocationInfo;
 
             setInitialLocationInfo({
                 name,
                 address,
                 photoUrl: photo,
+                mapLink,
             });
 
             setName(name);
             setAddress(address);
             setPhotoUrl(photo);
+            setMapLink(mapLink ?? '');
         }
     }, [data]);
 
@@ -98,7 +104,7 @@ export default function Location() {
                         name,
                         address,
                         photo: photoUrl,
-                        mapLink: '',
+                        mapLink,
                     },
                 },
             });
@@ -110,6 +116,7 @@ export default function Location() {
                     name,
                     address,
                     photoUrl: photo,
+                    mapLink,
                 });
 
                 setName(name);
@@ -201,6 +208,15 @@ export default function Location() {
                                     placeholder="ул. Морская, 123"
                                     onChange={(e) => setAddress(e.target.value)}
                                 />
+                                <span className="text-[14px] lg:text-[16px] mt-3">
+                                    Ссылка на Яндекс.Карты
+                                </span>
+                                <Input
+                                    className="mt-3"
+                                    value={mapLink}
+                                    placeholder="https://yandex.by/maps/-/CHSjiRiC"
+                                    onChange={(e) => setMapLink(e.target.value)}
+                                />
                                 <div className="flex gap-2 pt-2 mt-3">
                                     <Button onClick={handleSave}>
                                         Сохранить
@@ -220,6 +236,27 @@ export default function Location() {
                                 <span className="text-[16px] lg:text-[20px]">
                                     {address}
                                 </span>
+                                <a
+                                    href={mapLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="relative w-60 h-30 mt-4 block rounded-[16px] overflow-hidden border border-[#ccc] group transition">
+                                    <Image
+                                        src={`https://static-maps.yandex.ru/1.x/?lang=ru_RU&ll=${extractCoords(
+                                            mapLink
+                                        )}&z=15&l=map&size=600,300`}
+                                        alt="Карта локации"
+                                        quality={100}
+                                        fill
+                                        className="object-cover transition duration-500 blur-xs group-hover:scale-105"
+                                    />
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                        <MapPin className="w-10 h-10 text-[#4BBB9B] drop-shadow-md" />
+                                        <span className="font-manrope text-[14px]">
+                                            Посмотреть на карте
+                                        </span>
+                                    </div>
+                                </a>
                                 {isAuthenticated && (
                                     <Button
                                         className="mt-2 w-max"

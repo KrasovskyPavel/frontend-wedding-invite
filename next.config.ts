@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
                 hostname: 'api.your-wedding-invite.ru',
                 pathname: '/uploads/**',
             },
+            {
+                protocol: 'https',
+                hostname: 'static-maps.yandex.ru',
+            },
         ],
     },
 };

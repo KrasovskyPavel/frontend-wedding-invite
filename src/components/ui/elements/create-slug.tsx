@@ -97,7 +97,11 @@ export default function CreateSlug() {
             id="postscriptum">
             <div className="flex flex-col md:flex-row max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10">
                 <div className="flex-1 flex flex-col">
-                    <Title text="Адрес страницы для гостей" size="xl" />
+                    <Title
+                        text="Адрес страницы для гостей"
+                        size="xl"
+                        className="text-[32px]/[32px]"
+                    />
                     {isEditing ? (
                         <>
                             <span className="text-[14px] lg:text-[16px]">
