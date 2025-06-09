@@ -201,12 +201,12 @@ export function GuestForm() {
                                     <RadioGroupItem value="whiskey">
                                         Виски
                                     </RadioGroupItem>
-                                    <RadioGroupItem value="cognac">
+                                    {/* <RadioGroupItem value="cognac">
                                         Коньяк
                                     </RadioGroupItem>
                                     <RadioGroupItem value="gin">
                                         Джин
-                                    </RadioGroupItem>
+                                    </RadioGroupItem> */}
                                     <RadioGroupItem value="none">
                                         Не пью алкоголь
                                     </RadioGroupItem>

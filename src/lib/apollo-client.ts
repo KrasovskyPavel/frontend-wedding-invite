@@ -6,6 +6,7 @@ import {
     ApolloLink,
 } from '@apollo/client';
 import {setContext} from '@apollo/client/link/context';
+import {errorLink} from './refresh';
 
 const httpLink = new HttpLink({
     uri: process.env.NEXT_PUBLIC_SERVER_URL_GRAPHQL,
@@ -24,6 +25,6 @@ const authLink = setContext((_, {headers}) => {
 });
 
 export const client = new ApolloClient({
-    link: ApolloLink.from([authLink, httpLink]),
+    link: ApolloLink.from([errorLink, authLink, httpLink]),
     cache: new InMemoryCache(),
 });
