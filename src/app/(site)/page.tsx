@@ -8,8 +8,14 @@ import Location from '@/components/ui/elements/location';
 import Postscriptum from '@/components/ui/elements/postscriptum';
 import Program from '@/components/ui/elements/program';
 import {authStore} from '@/store/auth/auth.store';
+import {Metadata} from 'next';
 import {useRouter} from 'next/navigation';
 import {useEffect, useState} from 'react';
+
+export const metadata: Metadata = {
+    title: 'Wedding Invite',
+    description: 'Made with love❤️',
+};
 
 export default function Home() {
     const router = useRouter();
