@@ -2,6 +2,7 @@ import {Cormorant_Garamond, Manrope} from 'next/font/google';
 import {ApolloClientProvider} from '@/providers/apollo-client-provider';
 import {Toaster} from '@/components/ui/common/sonner';
 import '../styles/globals.css';
+import {Metadata} from 'next';
 
 const cormorant = Cormorant_Garamond({
     variable: '--font-cormorant',
@@ -16,6 +17,10 @@ const manrope = Manrope({
     weight: ['400', '500', '600', '700', '800'],
     display: 'swap',
 });
+
+export const metadata: Metadata = {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_IMAGE_URL!),
+};
 
 export default function RootLayout({
     children,
