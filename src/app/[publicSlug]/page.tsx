@@ -6,14 +6,17 @@ import Location from '@/components/ui/elements/location';
 import Postscriptum from '@/components/ui/elements/postscriptum';
 import Program from '@/components/ui/elements/program';
 import {getHeaderInfo} from '@/lib/get-header-info';
-import {Metadata} from 'next';
+import {Metadata, ResolvingMetadata} from 'next';
 
-export async function generateMetadata({
-    params,
-}: {
-    params: {slug: string};
-}): Promise<Metadata> {
-    const publicSlug = params.slug;
+type Props = {
+    params: Promise<{publicSlug: string}>;
+};
+
+export async function generateMetadata(
+    {params}: Props,
+    parent: ResolvingMetadata
+): Promise<Metadata> {
+    const {publicSlug} = await params;
     if (!publicSlug) return {};
 
     const header = await getHeaderInfo(publicSlug);
