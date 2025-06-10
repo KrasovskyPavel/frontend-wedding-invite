@@ -180,7 +180,7 @@ export function GuestForm() {
                             <FormLabel>
                                 Какой вид алкоголя предпочитаете?
                             </FormLabel>
-                            <FormControl>
+                            <FormControl className="mt-2">
                                 <RadioGroup
                                     onValueChange={field.onChange}
                                     value={field.value}
@@ -273,7 +273,10 @@ export function GuestForm() {
                         </FormItem>
                     )}
                 />
-
+                <span>
+                    *После отправки вы можете ещё раз заполнить анкету за ваших
+                    близких
+                </span>
                 {/* Кнопка */}
                 <Button
                     type="submit"
