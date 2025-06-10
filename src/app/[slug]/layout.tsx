@@ -40,10 +40,7 @@ export async function generateMetadata(
     };
 }
 
-export default function SiteLayout({
-    children,
-    params,
-}: PropsWithChildren<{params: {slug: string}}>) {
+export default function SiteLayout({children}: PropsWithChildren<unknown>) {
     return (
         <SitePreloader>
             <div className="flex h-full flex-col mx-auto">
