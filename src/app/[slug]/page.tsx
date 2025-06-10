@@ -11,9 +11,9 @@ import {Metadata} from 'next';
 export async function generateMetadata({
     params,
 }: {
-    params: {publicSlug: string};
+    params: {slug: string};
 }): Promise<Metadata> {
-    const publicSlug = params.publicSlug;
+    const publicSlug = params.slug;
     if (!publicSlug) return {};
 
     const header = await getHeaderInfo(publicSlug);
