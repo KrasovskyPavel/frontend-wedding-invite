@@ -6,6 +6,7 @@ import {Metadata} from 'next';
 export const metadata: Metadata = {
     title: 'Wedding Invite',
     description: 'Made with love❤️',
+    metadataBase: new URL(process.env.NEXT_PUBLIC_CLIENT_URL!),
 };
 
 export default function SiteLayout({children}: PropsWithChildren<unknown>) {
