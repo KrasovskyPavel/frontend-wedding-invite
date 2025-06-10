@@ -19,7 +19,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_IMAGE_URL!),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_CLIENT_URL!),
 };
 
 export default function RootLayout({
