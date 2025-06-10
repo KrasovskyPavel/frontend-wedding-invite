@@ -9,11 +9,11 @@ import {getHeaderInfo} from '@/lib/get-header-info';
 import {Metadata} from 'next';
 
 export async function generateMetadata({
-    searchParams,
+    params,
 }: {
-    searchParams: {publicSlug?: string};
+    params: {publicSlug: string};
 }): Promise<Metadata> {
-    const publicSlug = searchParams.publicSlug;
+    const publicSlug = params.publicSlug;
     if (!publicSlug) return {};
 
     const header = await getHeaderInfo(publicSlug);
