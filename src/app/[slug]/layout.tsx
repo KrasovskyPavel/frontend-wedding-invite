@@ -28,7 +28,7 @@ export async function generateMetadata(
             title: `${header.coupleNames} — Wedding Invite`,
             description:
                 'Дорогие родные и близкие! Приглашаем вас на нашу свадьбу!',
-            images: header.photoUrl ? [header.photoUrl] : [],
+            images: [`${process.env.NEXT_PUBLIC_IMAGE_URL}${header.photoUrl}`],
             url: `${process.env.NEXT_PUBLIC_CLIENT_URL}/${slug}`,
         },
         twitter: {
