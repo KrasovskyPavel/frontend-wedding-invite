@@ -1,6 +1,12 @@
 import type {PropsWithChildren} from 'react';
 import Header from '@/components/layout/header/header';
 import SitePreloader from '@/components/ui/elements/site-preloader';
+import {Metadata} from 'next';
+
+export const metadata: Metadata = {
+    title: 'Wedding Invite',
+    description: 'Made with love❤️',
+};
 
 export default function SiteLayout({children}: PropsWithChildren<unknown>) {
     return (
