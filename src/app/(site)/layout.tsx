@@ -1,13 +1,44 @@
 import type {PropsWithChildren} from 'react';
 import Header from '@/components/layout/header/header';
 import SitePreloader from '@/components/ui/elements/site-preloader';
-import {Metadata} from 'next';
+import {Metadata, ResolvingMetadata} from 'next';
+import {getHeaderInfo} from '@/lib/get-header-info';
 
-export const metadata: Metadata = {
-    title: 'Wedding Invite',
-    description: 'Made with love❤️',
-    metadataBase: new URL(process.env.NEXT_PUBLIC_CLIENT_URL!),
+type Props = {
+    params: Promise<{slug: string}>;
 };
+
+export async function generateMetadata(
+    {params}: Props,
+    parent: ResolvingMetadata
+): Promise<Metadata> {
+    const {slug} = await params;
+    if (!slug) return {};
+
+    const header = await getHeaderInfo(slug);
+
+    if (!header) return {};
+
+    return {
+        title: `${header.coupleNames} — Wedding Invite`,
+        description:
+            'Дорогие родные и близкие! Приглашаем вас на нашу свадьбу!',
+        metadataBase: new URL(process.env.NEXT_PUBLIC_CLIENT_URL!),
+        openGraph: {
+            title: `${header.coupleNames} — Wedding Invite`,
+            description:
+                'Дорогие родные и близкие! Приглашаем вас на нашу свадьбу!',
+            images: header.photoUrl ? [header.photoUrl] : [],
+            url: `${process.env.NEXT_PUBLIC_CLIENT_URL}/${slug}`,
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${header.coupleNames} — Wedding Invite`,
+            description: header.headerDescription || '',
+            images: header.photoUrl ? [header.photoUrl] : [],
+        },
+    };
+}
 
 export default function SiteLayout({children}: PropsWithChildren<unknown>) {
     return (
