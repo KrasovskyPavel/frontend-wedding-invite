@@ -1,8 +1,10 @@
 import {Cormorant_Garamond, Manrope} from 'next/font/google';
-import {ApolloClientProvider} from '@/providers/apollo-client-provider';
 import {Toaster} from '@/components/ui/common/sonner';
+import {getAppUrl} from '@/lib/get-app-url';
 import '../styles/globals.css';
 import {Metadata} from 'next';
+
+const appUrl = getAppUrl();
 
 const cormorant = Cormorant_Garamond({
     variable: '--font-cormorant',
@@ -19,7 +21,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_CLIENT_URL!),
+    metadataBase: new URL(appUrl),
 };
 
 export default function RootLayout({
@@ -31,10 +33,8 @@ export default function RootLayout({
         <html lang="en">
             <body
                 className={` ${cormorant.variable} ${manrope.variable}  antialiased`}>
-                <ApolloClientProvider>
-                    {children}
-                    <Toaster />
-                </ApolloClientProvider>
+                {children}
+                <Toaster />
             </body>
         </html>
     );

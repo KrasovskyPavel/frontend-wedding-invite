@@ -20,14 +20,11 @@ import {
 import {RadioGroup, RadioGroupItem} from '@/components/ui/common/radio-group';
 import {ToggleGroupSwipe} from '@/components/ui/common/toggle-group-swipe';
 import {Textarea} from '@/components/ui/common/textarea';
-import {useQueryVariables} from '@/hooks/useQueryVariables';
 import {CircleCheck} from 'lucide-react';
 import {motion, AnimatePresence} from 'framer-motion';
-import {useCreateGuestAnswersMutation} from '@/graphql/generated/output';
+import {getGuestAnswers, saveGuestAnswers} from '@/lib/guest-answers-storage';
 
 export function GuestForm() {
-    const {variables} = useQueryVariables();
-
     const form = useForm<TypeGuestFormSchema>({
         resolver: zodResolver(guestFormSchema),
         defaultValues: {
@@ -39,41 +36,30 @@ export function GuestForm() {
             specialRequirements: '',
         },
     });
-
-    const [createGuestAnswers, {loading: isLoadingLogin}] =
-        useCreateGuestAnswersMutation({
-            onCompleted() {
-                toast.success(
-                    'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких 🥰',
-                    {
-                        duration: 8000,
-                        position: 'top-center',
-                        icon: (
-                            <CircleCheck className="text-[#4BBB9B] size-9 pr-3" />
-                        ),
-                        style: {
-                            marginTop: '20px',
-                            fontSize: '16px',
-                        },
-                    }
-                );
-                form.reset();
-            },
-            onError(errors) {
-                toast.error(errors.message, {position: 'top-center'});
-            },
-        });
+    const isLoadingLogin = false;
 
     const {isValid} = form.formState;
 
     function onSubmit(data: TypeGuestFormSchema) {
-        createGuestAnswers({
-            variables: {
-                input: data,
-                userId: variables.userId,
-                publicSlug: variables.publicSlug,
-            },
+        const current = getGuestAnswers();
+        current.push({
+            id: crypto.randomUUID(),
+            ...data,
         });
+        saveGuestAnswers(current);
+        toast.success(
+            'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких 🥰',
+            {
+                duration: 8000,
+                position: 'top-center',
+                icon: <CircleCheck className="text-[#4BBB9B] size-9 pr-3" />,
+                style: {
+                    marginTop: '20px',
+                    fontSize: '16px',
+                },
+            }
+        );
+        form.reset();
     }
 
     return (

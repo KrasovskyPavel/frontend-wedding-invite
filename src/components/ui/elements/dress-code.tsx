@@ -2,88 +2,12 @@
 import {motion, useInView} from 'framer-motion';
 import {Title} from '../common/title';
 import {ColorPickerPopover} from '../../features/color-picker-popover/color-picker-popover';
-import {useState, useRef, useEffect} from 'react';
-import {authStore} from '@/store/auth/auth.store';
-import {useQueryVariables} from '@/hooks/useQueryVariables';
+import {useRef} from 'react';
 import {originalColors} from '@/constants/colors';
-import {
-    useGetPaletteQuery,
-    useUpdatePaletteMutation,
-} from '@/graphql/generated/output';
-import {Button} from '../common/button';
-import {toast} from 'sonner';
-import {errorHandler} from '@/utils/error-handler';
 
 export default function DressCode() {
-    const {isAuthenticated} = authStore();
     const ref = useRef(null);
     const isInView = useInView(ref, {once: true, amount: 0.3});
-
-    const [isEditing, setIsEditing] = useState(false);
-    const {variables, shouldFetch} = useQueryVariables();
-
-    const [colors, setColors] = useState<string[]>(originalColors);
-    const [initialColors, setInitialColors] = useState<string[]>([]);
-
-    const {data} = useGetPaletteQuery({
-        variables,
-        fetchPolicy: 'network-only',
-        skip: !shouldFetch,
-    });
-
-    useEffect(() => {
-        if (data?.getPalette) {
-            const {palette} = data.getPalette;
-
-            setInitialColors(palette);
-
-            setColors(palette);
-        }
-    }, [data]);
-
-    const [updatePalette] = useUpdatePaletteMutation();
-
-    const handleSave = async () => {
-        try {
-            const {data} = await updatePalette({
-                variables: {
-                    input: {
-                        palette: colors,
-                    },
-                },
-            });
-
-            if (data?.updatePalette) {
-                const {palette} = data.updatePalette;
-
-                setInitialColors(palette);
-                setColors(palette);
-                setIsEditing(false);
-            }
-        } catch (error) {
-            toast.error(errorHandler(error));
-        }
-    };
-
-    const updateCellColor = (index: number, newColor: string) => {
-        setColors((prev) => {
-            const updated = [...prev];
-            updated[index] = newColor;
-            return updated;
-        });
-        setIsEditing(true);
-    };
-
-    const cancelEditing = () => {
-        if (initialColors.length > 0) {
-            setColors(initialColors);
-        }
-        setIsEditing(false);
-    };
-
-    const resetColors = () => {
-        setColors(originalColors);
-    };
 
     return (
         <div
@@ -117,34 +41,18 @@ export default function DressCode() {
                     }
                     transition={{duration: 0.8}}>
                     <div className="grid grid-cols-5 gap-3 w-fit">
-                        {colors.map((color, index) => (
+                        {originalColors.map((color, index) => (
                             <ColorPickerPopover
-                                isAuthenticated={isAuthenticated}
+                                isAuthenticated={false}
                                 key={index}
                                 color={color}
-                                onChange={(newColor) =>
-                                    updateCellColor(index, newColor)
-                                }
+                                onChange={() => null}
                             />
                         ))}
                     </div>
                     <span className="w-full text-[14px] text-[#838A87]">
                         Пример цветовой палитры
                     </span>
-                    {isEditing && (
-                        <div className="flex gap-2 pt-2 mt-3">
-                            <Button onClick={handleSave}>Сохранить</Button>
-                            <Button variant="secondary" onClick={cancelEditing}>
-                                Отмена
-                            </Button>
-                            <Button
-                                className="hover:bg-red-100"
-                                variant="secondary"
-                                onClick={resetColors}>
-                                Сброс
-                            </Button>
-                        </div>
-                    )}
                 </motion.div>
             </div>
         </div>

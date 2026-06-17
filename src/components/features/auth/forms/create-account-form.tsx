@@ -3,7 +3,6 @@
 import {useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {AuthWrapper} from '../auth-wrapper';
-import {useCreateUserMutation} from '@/graphql/generated/output';
 import {
     createAccountSchema,
     TypeCreateAccountSchema,
@@ -45,24 +44,17 @@ export function CreateAccountForm() {
         },
     });
 
-    const [create, {loading: isLoadingCreate}] = useCreateUserMutation({
-        onCompleted(data) {
-            toast.success('Успешная регистрация!');
-            auth();
-            setAccessToken(data.register.accessToken);
-            setUserId(data.register.userId);
-            setIsSuccess(true);
-            router.push('/');
-        },
-        onError(errors) {
-            toast.error(errors.message);
-        },
-    });
+    const isLoadingCreate = false;
 
     const {isValid} = form.formState;
 
     function onSubmit(data: TypeCreateAccountSchema) {
-        create({variables: {data}});
+        toast.success('Успешная регистрация!');
+        auth();
+        setAccessToken('local-dev-token');
+        setUserId(data.email || 'local-user');
+        setIsSuccess(true);
+        router.push('/');
     }
 
     return (

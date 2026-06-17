@@ -1,5 +1,0 @@
-query GetSlug($userId: String) {
-    getSlug(userId: $userId) {
-        publicSlug
-    }
-}

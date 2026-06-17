@@ -1,8 +1,0 @@
-mutation UpdateHeaderInfo($input: UpdateHeaderInfoInput!) {
-    updateHeaderInfo(input: $input) {
-        coupleNames
-        date
-        headerTitle
-        headerDescription
-    }
-}

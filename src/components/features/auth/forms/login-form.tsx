@@ -2,7 +2,6 @@
 
 import {useForm} from 'react-hook-form';
 import {AuthWrapper} from '../auth-wrapper';
-import {useLoginUserMutation} from '@/graphql/generated/output';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {
     Form,
@@ -33,23 +32,16 @@ export function LoginForm() {
         },
     });
 
-    const [login, {loading: isLoadingLogin}] = useLoginUserMutation({
-        onCompleted(data) {
-            auth();
-            setAccessToken(data.login.accessToken);
-            setUserId(data.login.userId);
-            toast.success('Успешная авторизация!');
-            router.push('/');
-        },
-        onError(errors) {
-            toast.error(errors.message);
-        },
-    });
+    const isLoadingLogin = false;
 
     const {isValid} = form.formState;
 
     function onSubmit(data: TypeLoginSchema) {
-        login({variables: {data}});
+        auth();
+        setAccessToken('local-dev-token');
+        setUserId(data.email || 'local-user');
+        toast.success('Успешная авторизация!');
+        router.push('/');
     }
 
     return (

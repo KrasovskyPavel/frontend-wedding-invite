@@ -1,5 +1,0 @@
-mutation UpdateSlug($input: UpdateSlugInput!) {
-    updateSlug(input: $input) {
-        publicSlug
-    }
-}

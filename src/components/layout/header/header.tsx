@@ -10,19 +10,13 @@ import {
 } from '@/components/ui/common/sheet';
 import {Title} from '@/components/ui/common/title';
 import {routes} from '@/constants/route';
-import {useAuth} from '@/hooks/useAuth';
 import {headerInfoStore} from '@/store/header-info/header-info.store';
 import {Menu} from 'lucide-react';
 import Link from 'next/link';
 
 export default function Header() {
-    const {isAuthenticated} = useAuth();
-
     const {coupleNames, date} = headerInfoStore();
-
-    const visibleRoutes = routes.filter(
-        (route) => !route.private || isAuthenticated
-    );
+    const visibleRoutes = routes;
 
     return (
         <header className="flex justify-between gap-2 max-w-[1600px] bg-[#EFF4F2] mx-auto px-4 md:px-5">

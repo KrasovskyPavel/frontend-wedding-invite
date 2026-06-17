@@ -1,17 +1,10 @@
 'use client';
 
 import {Title} from '../common/title';
-import {useEffect, useState} from 'react';
-import {authStore} from '@/store/auth/auth.store';
-import {useQueryVariables} from '@/hooks/useQueryVariables';
-import {
-    useGetSlugQuery,
-    useUpdateSlugMutation,
-} from '@/graphql/generated/output';
+import {useState} from 'react';
 import {Button} from '../common/button';
 import {Input} from '../common/input';
 import {toast} from 'sonner';
-import {errorHandler} from '@/utils/error-handler';
 import {
     Dialog,
     DialogContent,
@@ -20,51 +13,23 @@ import {
     DialogTrigger,
 } from '@/components/ui/common/dialog';
 import {Copy} from 'lucide-react';
+import {SITE_CONTENT} from '@/constants/site-content';
+import {getAppUrl} from '@/lib/get-app-url';
 
 export default function CreateSlug() {
-    const {isAuthenticated} = authStore();
+    const appUrl = getAppUrl();
 
     const [isEditing, setIsEditing] = useState(false);
-    const {variables, shouldFetch} = useQueryVariables();
 
-    const [slug, setSlug] = useState('');
-    const [initialSlug, setInitialSlug] = useState<string>('');
-
-    const {data} = useGetSlugQuery({
-        variables,
-        fetchPolicy: 'network-only',
-        skip: !shouldFetch,
-    });
-
-    useEffect(() => {
-        if (data?.getSlug) {
-            const {publicSlug} = data.getSlug;
-            setInitialSlug(publicSlug);
-            setSlug(publicSlug);
-        }
-    }, [data]);
-
-    const [updateSlug] = useUpdateSlugMutation();
+    const [slug, setSlug] = useState(SITE_CONTENT.publicSlug);
+    const [initialSlug, setInitialSlug] = useState<string>(
+        SITE_CONTENT.publicSlug
+    );
 
     const handleSave = async () => {
-        try {
-            const {data} = await updateSlug({
-                variables: {
-                    input: {
-                        publicSlug: slug,
-                    },
-                },
-            });
-
-            if (data?.updateSlug) {
-                const {publicSlug} = data.updateSlug;
-                setInitialSlug(publicSlug);
-                setSlug(publicSlug);
-                setIsEditing(false);
-            }
-        } catch (error) {
-            toast.error(errorHandler(error));
-        }
+        setInitialSlug(slug);
+        setIsEditing(false);
+        toast.success('Ссылка обновлена локально');
     };
 
     const cancelEditing = () => {
@@ -75,7 +40,7 @@ export default function CreateSlug() {
     };
 
     const handleCopyLink = async () => {
-        const link = `${process.env.NEXT_PUBLIC_CLIENT_URL}/${slug}`;
+        const link = `${appUrl}/${slug}`;
         try {
             await navigator.clipboard.writeText(link);
             toast.success('Ссылка скопирована в буфер обмена', {
@@ -86,10 +51,6 @@ export default function CreateSlug() {
             toast.error('Не удалось скопировать ссылку');
         }
     };
-
-    if (!isAuthenticated) {
-        return null;
-    }
 
     return (
         <div
@@ -161,7 +122,7 @@ export default function CreateSlug() {
                                             <div className="flex items-center gap-2">
                                                 <Input
                                                     readOnly
-                                                    value={`${process.env.NEXT_PUBLIC_CLIENT_URL}/${slug}`}
+                                                    value={`${appUrl}/${slug}`}
                                                     className="flex-1"
                                                 />
                                                 <Button

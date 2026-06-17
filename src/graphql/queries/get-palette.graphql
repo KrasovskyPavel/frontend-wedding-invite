@@ -1,5 +1,0 @@
-query GetPalette($userId: String, $publicSlug: String) {
-    getPalette(userId: $userId, publicSlug: $publicSlug) {
-        palette
-    }
-}

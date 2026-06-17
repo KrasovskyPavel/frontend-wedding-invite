@@ -2,7 +2,10 @@ import type {PropsWithChildren} from 'react';
 import Header from '@/components/layout/header/header';
 import SitePreloader from '@/components/ui/elements/site-preloader';
 import {Metadata, ResolvingMetadata} from 'next';
-import {getHeaderInfo} from '@/lib/get-header-info';
+import {SITE_CONTENT} from '@/constants/site-content';
+import {getAppUrl} from '@/lib/get-app-url';
+
+const appUrl = getAppUrl();
 
 type Props = {
     params: Promise<{slug: string}>;
@@ -10,32 +13,28 @@ type Props = {
 
 export async function generateMetadata(
     {params}: Props,
-    parent: ResolvingMetadata
+    _parent: ResolvingMetadata
 ): Promise<Metadata> {
     const {slug} = await params;
     if (!slug) return {};
 
-    const header = await getHeaderInfo(slug);
-
-    if (!header) return {};
-
     return {
-        title: `${header.coupleNames} — Wedding Invite`,
+        title: `${SITE_CONTENT.coupleNames} — Wedding Invite`,
         description:
             'Дорогие родные и близкие! Приглашаем вас на нашу свадьбу!',
-        metadataBase: new URL(process.env.NEXT_PUBLIC_CLIENT_URL!),
+        metadataBase: new URL(appUrl),
         openGraph: {
-            title: `${header.coupleNames} — Wedding Invite`,
+            title: `${SITE_CONTENT.coupleNames} — Wedding Invite`,
             description:
                 'Дорогие родные и близкие! Приглашаем вас на нашу свадьбу!',
-            images: [`${process.env.NEXT_PUBLIC_IMAGE_URL}${header.photoUrl}`],
-            url: `${process.env.NEXT_PUBLIC_CLIENT_URL}/${slug}`,
+            images: [SITE_CONTENT.headerPhoto],
+            url: `${appUrl}/${slug}`,
         },
         twitter: {
             card: 'summary_large_image',
-            title: `${header.coupleNames} — Wedding Invite`,
-            description: header.headerDescription || '',
-            images: header.photoUrl ? [header.photoUrl] : [],
+            title: `${SITE_CONTENT.coupleNames} — Wedding Invite`,
+            description: SITE_CONTENT.headerDescription,
+            images: [SITE_CONTENT.headerPhoto],
         },
     };
 }

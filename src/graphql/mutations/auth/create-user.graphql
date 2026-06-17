@@ -1,6 +1,0 @@
-mutation CreateUser($data: RegisterInput!) {
-    register(data: $data) {
-        accessToken
-        userId
-    }
-}

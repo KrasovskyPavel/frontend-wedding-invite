@@ -1,9 +1,0 @@
-query GetHeaderInfo($userId: String, $publicSlug: String) {
-    getHeaderInfo(userId: $userId, publicSlug: $publicSlug) {
-        coupleNames
-        date
-        headerTitle
-        headerDescription
-        photoUrl
-    }
-}

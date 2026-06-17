@@ -1,10 +1,6 @@
 'use client';
 
 import {
-    useGetGuestAnswersQuery,
-    useUpdateGuestAnswersMutation,
-} from '@/graphql/generated/output';
-import {
     Table,
     TableBody,
     TableCell,
@@ -12,8 +8,6 @@ import {
     TableHeader,
     TableRow,
 } from '../common/table';
-import {useQueryVariables} from '@/hooks/useQueryVariables';
-import {authStore} from '@/store/auth/auth.store';
 import {useEffect, useState} from 'react';
 import {StatisticsSummary} from './statistics-summary';
 import {Input} from '../common/input';
@@ -27,16 +21,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '../common/select';
-
-interface GuestAnswer {
-    id: string;
-    name: string;
-    phone: string;
-    attending: boolean;
-    alcohol: string;
-    message?: string | null;
-    specialRequirements?: string | null;
-}
+import {
+    getGuestAnswers,
+    GuestAnswer,
+    saveGuestAnswers,
+} from '@/lib/guest-answers-storage';
 
 type SortField = 'name' | 'phone' | 'attending' | 'alcohol';
 type SortOrder = 'asc' | 'desc';
@@ -54,39 +43,16 @@ const alcoholMapping: Record<string, string> = {
 };
 
 export default function StatisticTable() {
-    const {isAuthenticated} = authStore();
     const [guestsAnswers, setGuestsAnswers] = useState<GuestAnswer[]>([]);
     const [sortField, setSortField] = useState<SortField>('name');
     const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
     const [selectedRow, setSelectedRow] = useState<number | null>(null);
     const [editingRow, setEditingRow] = useState<number | null>(null);
     const [editedGuest, setEditedGuest] = useState<GuestAnswer | null>(null);
-    const {shouldFetch} = useQueryVariables();
-
-    const {data, refetch} = useGetGuestAnswersQuery({
-        variables: {},
-        fetchPolicy: 'network-only',
-        skip: !shouldFetch || !isAuthenticated,
-    });
-
-    const [updateGuestAnswers] = useUpdateGuestAnswersMutation({
-        onCompleted: () => {
-            toast.success('Данные гостя обновлены');
-            setEditingRow(null);
-            setEditedGuest(null);
-            refetch();
-        },
-        onError: (error) => {
-            toast.error(error.message);
-        },
-    });
 
     useEffect(() => {
-        if (data?.getGuestsAnswers) {
-            console.log('Полученные данные:', data.getGuestsAnswers);
-            setGuestsAnswers(data.getGuestsAnswers);
-        }
-    }, [data]);
+        setGuestsAnswers(getGuestAnswers());
+    }, []);
 
     const handleSort = (field: SortField) => {
         if (sortField === field) {
@@ -99,7 +65,6 @@ export default function StatisticTable() {
 
     const handleEdit = (index: number) => {
         const guest = sortedGuests[index];
-        console.log('Редактируемый гость:', guest);
         setEditingRow(index);
         setEditedGuest(guest);
     };
@@ -112,22 +77,14 @@ export default function StatisticTable() {
             return;
         }
 
-        console.log('Сохраняемые данные:', editedGuest);
-
-        await updateGuestAnswers({
-            variables: {
-                input: {
-                    id: editedGuest.id,
-                    name: editedGuest.name,
-                    phone: editedGuest.phone,
-                    attending: editedGuest.attending,
-                    alcohol: editedGuest.alcohol,
-                    message: editedGuest.message || undefined,
-                    specialRequirements:
-                        editedGuest.specialRequirements || undefined,
-                },
-            },
-        });
+        const updatedGuests = guestsAnswers.map((guest) =>
+            guest.id === editedGuest.id ? editedGuest : guest
+        );
+        setGuestsAnswers(updatedGuests);
+        saveGuestAnswers(updatedGuests);
+        toast.success('Данные гостя обновлены');
+        setEditingRow(null);
+        setEditedGuest(null);
     };
 
     const handleCancel = () => {
@@ -181,10 +138,6 @@ export default function StatisticTable() {
             alcoholStats,
         };
     };
-
-    if (!isAuthenticated) {
-        return null;
-    }
 
     if (!sortedGuests.length) {
         return (
@@ -257,7 +210,14 @@ export default function StatisticTable() {
                                         selectedRow === index
                                             ? 'bg-[#4BBB9B]/20 hover:bg-blue-100'
                                             : 'hover:bg-gray-50'
-                                    }`}>
+                                    }`}
+                                        onClick={() =>
+                                            setSelectedRow(
+                                                selectedRow === index
+                                                    ? null
+                                                    : index
+                                            )
+                                        }>
                                     <TableCell>{index + 1}</TableCell>
                                     {editingRow === index ? (
                                         <>

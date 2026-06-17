@@ -1,5 +1,0 @@
-query GetPostscriptum($userId: String, $publicSlug: String) {
-    getPostscriptum(userId: $userId, publicSlug: $publicSlug) {
-        postscriptum
-    }
-}
