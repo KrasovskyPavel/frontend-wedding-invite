@@ -4,14 +4,28 @@ export const SITE_CONTENT = {
     headerTitle: 'В нашей жизни предстоят счастливые перемены!',
     headerDescription:
         'Будем рады разделить с вами чудесный праздник в день нашей свадьбы.',
-    headerPhoto: '/partners.jpg',
-    location: {
-        name: 'Агроусадьба "Павлиново"',
-        address: 'д. Павлиново, Подлесная ул., 27',
-        photo: '/pavlinovo.webp',
-        mapLink: 'https://yandex.by/maps/-/CPx3503~',
-    },
+    headerPhoto: '/kk.jpg',
+    locations: [
+        {
+            name: 'Храм Воздвижения Креста Господня',
+            address: 'г. Ляховичи',
+            photo: '/church.jpg',
+            mapLink: 'https://yandex.by/maps/-/CTQ~I09a',
+        },
+        {
+            name: 'Агроусадьба "Павлиново"',
+            address: 'д. Павлиново, Подлесная ул., 27',
+            photo: '/pavlinovo.webp',
+            mapLink: 'https://yandex.by/maps/-/CPx3503~',
+        },
+    ],
     program: [
+        {
+            time: '13:00',
+            title: 'Венчание (по желанию)',
+            description:
+                'г. Ляховичи, Храм Воздвижения Креста Господня. Далее переезд на усадьбу до 16:00',
+        },
         {
             time: '15:30',
             title: 'Сбор гостей',
@@ -29,6 +43,6 @@ export const SITE_CONTENT = {
         },
     ],
     postscriptum:
-        'Приятным комплиментом для нас вместо цветов будет бутылочка алкоголя.',
+        'В случае цветочного комплимента от Вас, будем признательны за небольшое (можно и большое) письмецо в наш адрес в подаренном букете)',
     publicSlug: 'ilya-alisa-21-06-2026',
 };
