@@ -9,12 +9,16 @@ interface ToggleGroupSwipeProps {
     value: boolean;
     onValueChange: (val: boolean) => void;
     className?: string;
+    trueLabel?: string;
+    falseLabel?: string;
 }
 
 export function ToggleGroupSwipe({
     value,
     onValueChange,
     className,
+    trueLabel = 'Приду',
+    falseLabel = 'Не приду',
 }: ToggleGroupSwipeProps) {
     const [containerWidth, setContainerWidth] = React.useState(0);
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -63,7 +67,7 @@ export function ToggleGroupSwipe({
                         'cursor-pointer w-1/2 text-center py-2 rounded-full text-[16px] font-normal font-manrope transition-colors',
                         value === true ? 'text-[#FAFAFA]' : 'text-[#140F05]'
                     )}>
-                    Приду
+                    {trueLabel}
                 </ToggleGroupPrimitive.Item>
                 <ToggleGroupPrimitive.Item
                     value="false"
@@ -71,7 +75,7 @@ export function ToggleGroupSwipe({
                         'cursor-pointer w-1/2 text-center py-2 rounded-full text-[16px] font-normal font-manrope transition-colors',
                         value === false ? 'text-[#FAFAFA]' : 'text-[#140F05]'
                     )}>
-                    Не приду
+                    {falseLabel}
                 </ToggleGroupPrimitive.Item>
             </ToggleGroupPrimitive.Root>
         </div>

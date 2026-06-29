@@ -17,12 +17,18 @@ import {
     guestFormSchema,
     type TypeGuestFormSchema,
 } from '@/schemas/guest/guest-form.schema';
-import {RadioGroup, RadioGroupItem} from '@/components/ui/common/radio-group';
 import {ToggleGroupSwipe} from '@/components/ui/common/toggle-group-swipe';
 import {Textarea} from '@/components/ui/common/textarea';
 import {CircleCheck} from 'lucide-react';
-import {motion, AnimatePresence} from 'framer-motion';
 import {getGuestAnswers, saveGuestAnswers} from '@/lib/guest-answers-storage';
+
+const WEBHOOK_URL = process.env.NEXT_PUBLIC_GSHEET_WEBHOOK_URL?.startsWith(
+    'http'
+)
+    ? process.env.NEXT_PUBLIC_GSHEET_WEBHOOK_URL
+    : process.env.NEXT_PUBLIC_GSHEET_WEBHOOK_URL
+    ? `https://script.google.com/macros/s/${process.env.NEXT_PUBLIC_GSHEET_WEBHOOK_URL}/exec`
+    : '';
 
 export function GuestForm() {
     const form = useForm<TypeGuestFormSchema>({
@@ -31,22 +37,51 @@ export function GuestForm() {
             name: '',
             phone: '',
             attending: true,
-            alcohol: 'champagne',
+            attendingWedding: false,
+            attendingSecondDay: true,
+            alcohol: '',
             message: '',
             specialRequirements: '',
         },
     });
-    const isLoadingLogin = false;
+    const {isValid, isSubmitting} = form.formState;
 
-    const {isValid} = form.formState;
+    async function sendToGoogleSheet(data: TypeGuestFormSchema) {
+        if (!WEBHOOK_URL) {
+            return;
+        }
 
-    function onSubmit(data: TypeGuestFormSchema) {
+        await fetch(WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+                'Content-Type': 'text/plain;charset=utf-8',
+            },
+            body: JSON.stringify({
+                ...data,
+                // Keep phone as text in Google Sheets (avoid formula parsing)
+                phone: `'${data.phone}`,
+                createdAt: new Date().toISOString(),
+            }),
+        });
+    }
+
+    async function onSubmit(data: TypeGuestFormSchema) {
         const current = getGuestAnswers();
         current.push({
             id: crypto.randomUUID(),
             ...data,
         });
         saveGuestAnswers(current);
+
+        try {
+            await sendToGoogleSheet(data);
+        } catch (error) {
+            toast.error(
+                'Ответ сохранен локально, но не отправлен в Google Таблицу'
+            );
+        }
+
         toast.success(
             'Благодарим за ответ! При желании Вы можете заполнить форму и за Ваших близких 🥰',
             {
@@ -76,7 +111,7 @@ export function GuestForm() {
                                 <FormLabel>Имя и Фамилия</FormLabel>
                                 <FormControl>
                                     <Input
-                                        disabled={isLoadingLogin}
+                                        disabled={isSubmitting}
                                         placeholder="Имя и Фамилия"
                                         {...field}
                                     />
@@ -130,7 +165,7 @@ export function GuestForm() {
                                         value={field.value || '+375 '}
                                         maxLength={17}
                                         placeholder="+375 29 111-11-11"
-                                        disabled={isLoadingLogin}
+                                        disabled={isSubmitting}
                                         type="tel"
                                         inputMode="tel"
                                     />
@@ -157,81 +192,106 @@ export function GuestForm() {
                         </FormItem>
                     )}
                 />
-                {/* Радиогруппа алкоголь */}
+                <FormField
+                    control={form.control}
+                    name="attendingWedding"
+                    render={({field}) => (
+                        <FormItem>
+                            <FormLabel>
+                                Вы будете присутствовать на венчании в г.
+                                Ляховичи?
+                            </FormLabel>
+                            <FormControl>
+                                <ToggleGroupSwipe
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                    className="w-full"
+                                    trueLabel="Да"
+                                    falseLabel="Нет"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="attendingSecondDay"
+                    render={({field}) => (
+                        <FormItem>
+                            <FormLabel>
+                                Планируете ли остаться на 2 день с ночевкой на
+                                усадьбе? Вас ждут шашлыки, баня :)
+                            </FormLabel>
+                            <FormControl>
+                                <ToggleGroupSwipe
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                    className="w-full"
+                                    trueLabel="Да"
+                                    falseLabel="Нет"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                {/* Как добираться до локации */}
                 <FormField
                     control={form.control}
                     name="alcohol"
                     render={({field}) => (
                         <FormItem>
                             <FormLabel>
-                                Какой вид алкоголя предпочитаете?
+                                Как вы планируете добираться до места проведения
+                                мероприятия?
                             </FormLabel>
-                            <FormControl className="mt-2">
-                                <RadioGroup
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                    defaultValue="champagne"
-                                    className="flex flex-wrap flex-col md:flex-row gap-4">
-                                    <RadioGroupItem value="champagne">
-                                        Шампанское
-                                    </RadioGroupItem>
-                                    <RadioGroupItem value="red">
-                                        Вино красное
-                                    </RadioGroupItem>
-                                    <RadioGroupItem value="white">
-                                        Вино белое
-                                    </RadioGroupItem>
-                                    <RadioGroupItem value="vodka">
-                                        Водка
-                                    </RadioGroupItem>
-                                    <RadioGroupItem value="whiskey">
-                                        Виски
-                                    </RadioGroupItem>
-                                    {/* <RadioGroupItem value="cognac">
-                                        Коньяк
-                                    </RadioGroupItem>
-                                    <RadioGroupItem value="gin">
-                                        Джин
-                                    </RadioGroupItem> */}
-                                    <RadioGroupItem value="none">
-                                        Не пью алкоголь
-                                    </RadioGroupItem>
-                                    <RadioGroupItem value="other">
-                                        Другое
-                                    </RadioGroupItem>
-                                </RadioGroup>
+                            <FormControl>
+                                <Textarea
+                                    placeholder="Например: на личном авто, с родственниками, на такси и т.д."
+                                    {...field}
+                                    rows={2}
+                                    onInput={(e) => {
+                                        const target =
+                                            e.target as HTMLTextAreaElement;
+                                        target.style.height = 'auto';
+                                        target.style.height =
+                                            target.scrollHeight + 'px';
+                                        field.onChange(target.value);
+                                    }}
+                                />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
-
-                {/* Поле «Другое» */}
-                <AnimatePresence>
-                    {form.watch('alcohol') === 'other' && (
-                        <motion.div
-                            initial={{opacity: 0, y: -10}}
-                            animate={{opacity: 1, y: 0}}
-                            exit={{opacity: 0, y: -10}}
-                            transition={{duration: 0.2}}>
-                            <FormField
-                                control={form.control}
-                                name="message"
-                                render={({field}) => (
-                                    <FormItem>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="Ваш предпочтительный вид алкоголя"
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </motion.div>
+                <FormField
+                    control={form.control}
+                    name="message"
+                    render={({field}) => (
+                        <FormItem>
+                            <FormLabel>
+                                Как планируете уезжать после мероприятия?
+                            </FormLabel>
+                            <FormControl>
+                                <Textarea
+                                    placeholder="Например: на личном авто, с близкими, на такси и т.д."
+                                    {...field}
+                                    rows={2}
+                                    onInput={(e) => {
+                                        const target =
+                                            e.target as HTMLTextAreaElement;
+                                        target.style.height = 'auto';
+                                        target.style.height =
+                                            target.scrollHeight + 'px';
+                                        field.onChange(target.value);
+                                    }}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
                     )}
-                </AnimatePresence>
+                />
 
                 {/* Дополнительные пожелания */}
                 <FormField
@@ -242,7 +302,7 @@ export function GuestForm() {
                             <FormLabel>Дополнительные пожелания</FormLabel>
                             <FormControl>
                                 <Textarea
-                                    placeholder="Например, диетические ограничения"
+                                    placeholder="Например: диетические ограничения"
                                     {...field}
                                     rows={1}
                                     onInput={(e) => {
@@ -267,7 +327,7 @@ export function GuestForm() {
                 <Button
                     type="submit"
                     className="w-full h-[52px] rounded-[30px] font-manrope text-[16px] font-medium bg-[#4BBB9B]"
-                    disabled={!isValid}>
+                    disabled={!isValid || isSubmitting}>
                     Отправить
                 </Button>
             </form>

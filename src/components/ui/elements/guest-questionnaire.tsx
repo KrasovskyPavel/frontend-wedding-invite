@@ -11,7 +11,7 @@ export default function GuestQuestionnaire() {
     return (
         <div
             className="bg-[#EFF4F2] rounded-[32px] overflow-x-hidden"
-            id="postscriptum">
+            id="form">
             <div
                 className="flex flex-col md:flex-row max-w-[1600px] mx-auto p-4 pt-8 md:p-5 md:pt-10"
                 ref={ref}>

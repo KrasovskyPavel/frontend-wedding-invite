@@ -2,6 +2,7 @@
 
 import {
     Sheet,
+    SheetClose,
     SheetContent,
     SheetDescription,
     SheetHeader,
@@ -50,13 +51,14 @@ export default function Header() {
                     </SheetHeader>
                     <nav className="flex flex-col gap-4 pl-4">
                         {visibleRoutes.map((route) => (
-                            <Link
-                                className="relative font-manrope font-[16px] h-fit"
-                                key={route.path}
-                                href={route.path}>
-                                <span className="inline-block w-[12px] h-[12px] rounded-full bg-current mr-3" />
-                                {route.label}
-                            </Link>
+                            <SheetClose key={route.path} asChild>
+                                <Link
+                                    className="relative font-manrope font-[16px] h-fit"
+                                    href={route.path}>
+                                    <span className="inline-block w-[12px] h-[12px] rounded-full bg-current mr-3" />
+                                    {route.label}
+                                </Link>
+                            </SheetClose>
                         ))}
                     </nav>
                 </SheetContent>

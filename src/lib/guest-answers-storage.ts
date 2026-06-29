@@ -3,6 +3,8 @@ export interface GuestAnswer {
     name: string;
     phone: string;
     attending: boolean;
+    attendingWedding: boolean;
+    attendingSecondDay: boolean;
     alcohol: string;
     message?: string | null;
     specialRequirements?: string | null;
